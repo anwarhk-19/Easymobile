@@ -7,6 +7,7 @@ use App\Models\Product;
 use App\Models\Setting;
 use App\Services\FileStore;
 use App\Services\ProductPhotoMatcher;
+use App\Services\RemoteImage;
 use App\Services\StockService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -18,7 +19,10 @@ use Illuminate\Validation\Rule;
 
 class ProductController extends MerchantController
 {
-    public function __construct(private StockService $stock, private FileStore $files) {}
+    /** @var string[] Problems saving pasted image links during this request (shown to the merchant). */
+    private array $imageWarnings = [];
+
+    public function __construct(private StockService $stock, private FileStore $files, private RemoteImage $remote) {}
 
     public function index(Request $request): JsonResponse
     {
@@ -69,7 +73,7 @@ class ProductController extends MerchantController
             return $product;
         });
 
-        return response()->json(['product' => $product->load('images', 'compatibleModels')], 201);
+        return response()->json(['product' => $product->load('images', 'compatibleModels'), 'image_warnings' => $this->imageWarnings], 201);
     }
 
     public function update(ProductRequest $request, Product $product): JsonResponse
@@ -89,7 +93,7 @@ class ProductController extends MerchantController
             $this->storeImages($product, $request);
         });
 
-        return response()->json(['product' => $product->fresh(['images', 'compatibleModels'])]);
+        return response()->json(['product' => $product->fresh(['images', 'compatibleModels']), 'image_warnings' => $this->imageWarnings]);
     }
 
     public function destroy(Request $request, Product $product): JsonResponse
@@ -188,10 +192,25 @@ class ProductController extends MerchantController
         foreach ($request->file('images', []) as $img) {
             $product->images()->create(['path' => $this->files->storePublic($img, 'products/'.$product->id), 'sort_order' => ++$sort]);
         }
+        // Pasted links: download the image and store it like an upload (R2 or this server). If a download fails,
+        // keep the link itself so the product still gets its photo, and tell the merchant why.
         foreach (array_unique(array_filter((array) $request->input('image_urls', []))) as $url) {
-            if (! $product->images()->where('path', $url)->exists()) {
-                $product->images()->create(['path' => $url, 'sort_order' => ++$sort]); // served as-is (HasPublicFileUrl keeps https links)
+            try {
+                $img = $this->remote->fetch($url);
+                $path = $this->files->storePublicContents($img['contents'], $img['extension'], 'products/'.$product->id);
+            } catch (\Throwable $e) {
+                if (str_contains($e->getMessage(), 'private or internal')) {
+                    $this->imageWarnings[] = "Skipped {$url}: links to private or internal addresses are not allowed.";
+
+                    continue; // never store such links
+                }
+                $this->imageWarnings[] = "Couldn't save {$url}: ".($e instanceof \RuntimeException ? $e->getMessage() : 'the website could not be reached.').' The link is used as-is.';
+                if ($product->images()->where('path', $url)->exists()) {
+                    continue;
+                }
+                $path = $url;
             }
+            $product->images()->create(['path' => $path, 'sort_order' => ++$sort]);
         }
     }
 }

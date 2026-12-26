@@ -34,6 +34,25 @@ class FileStore
         }
     }
 
+    /** Same as storePublic, for image bytes that were downloaded rather than uploaded. */
+    public function storePublicContents(string $contents, string $extension, string $dir): string
+    {
+        $disk = config('filesystems.media', 'public');
+        $path = trim($dir, '/').'/'.Str::uuid().'.'.$extension;
+        if ($disk !== 'public') {
+            try {
+                Storage::disk($disk)->put($path, $contents);
+
+                return Storage::disk($disk)->url($path);
+            } catch (\Throwable $e) {
+                Log::error("Upload to {$disk} failed, saved on this server instead: ".Str::limit($e->getMessage(), 300));
+            }
+        }
+        Storage::disk('public')->put($path, $contents);
+
+        return $path;
+    }
+
     /** Private files (verification documents, evidence, repair photos) — never web-accessible directly. */
     public function storePrivate(UploadedFile $file, string $dir): string
     {
