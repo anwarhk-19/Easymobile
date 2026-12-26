@@ -55,11 +55,10 @@
             <h2>Test logins (OTP {{ $data['test_otp'] }})</h2>
             <div class="card">
                 <table>
-                    <tr><td>Customer</td><td><b>9900000001</b></td></tr>
-                    <tr><td>Shop owner</td><td><b>9845000101</b></td></tr>
-                    <tr><td>Technician</td><td><b>9845000201</b></td></tr>
+                    <tr><td>Cellular Shop owner</td><td><b>9845000101</b></td></tr>
+                    <tr><td>Customer / technician</td><td>any new number (sign up)</td></tr>
                 </table>
-                <div class="hint">Sign in at {{ rtrim($data['app_url'], '/') }}/login. These numbers exist only if you added demo data. Before real customers use the site, set <code>OTP_TEST_CODE=off</code> in .env.</div>
+                <div class="hint">Sign in at {{ rtrim($data['app_url'], '/') }}/login. Before real customers use the site, set <code>OTP_TEST_CODE=off</code> in .env.</div>
             </div>
         @endif
 
@@ -110,7 +109,7 @@
 
             <h2>Testing (optional)</h2>
             <div class="card">
-                <label class="check"><input type="checkbox" name="demo_data" value="1" @checked($old['demo_data'] ?? false)> Add demo shops, products, technicians and customers</label>
+                <label class="check"><input type="checkbox" name="demo_data" value="1" @checked($old['demo_data'] ?? false)> Add the Cellular Shop with its full phone, cover and accessory catalogue</label>
                 <label for="test_otp">Test OTP (6 digits)</label>
                 <input id="test_otp" type="text" name="test_otp" inputmode="numeric" maxlength="6" pattern="\d{6}" placeholder="e.g. 246810" value="{{ $old['test_otp'] ?? '' }}">
                 <div class="hint">Lets you sign in as the demo accounts without SMS. Clear it to turn test logins off.</div>

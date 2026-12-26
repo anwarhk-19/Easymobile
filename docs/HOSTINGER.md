@@ -14,9 +14,10 @@ The repository is set up to run on Hostinger shared/cloud hosting **without Node
 |---|---|---|
 | Admin | `/staff` | `admin@bhatkalmobilehub.in` / `ChangeMe@2026` |
 | Support | `/staff` | `support@bhatkalmobilehub.in` / `Support@2026` |
-| Demo customer | `/login` | `9900000001`, OTP `998001` |
-| Demo shop owner | `/login` | `9845000101`, OTP `998001` |
-| Demo technician | `/login` | `9845000201`, OTP `998001` |
+| Cellular Shop owner | `/login` | `9845000101`, OTP `998001` |
+| New customer / technician | `/login` | any new number, OTP `998001` (sign up) |
+
+**Store data:** the site ships with one shop, **Cellular Shop**, stocked with phones from all major brands plus covers and screen guards for every model. To wipe all store data (keeping admin and support logins) and reload that catalogue: **Admin → Settings → Reset store data**, or over SSH `php artisan bmh:reset-store`.
 
 **Testing phase:** OTP `998001` signs in **any** phone number, so testers can register as customer, shop owner or technician with their own numbers.
 
@@ -124,15 +125,15 @@ ln -s ../storage/app/public public/storage
 
 ## Testing logins before SMS is connected
 
-1. Load the demo accounts (shops, products, technicians, customers):
+1. Load the Cellular Shop catalogue (one shop, phones from all brands, covers and screen guards for every model):
    ```bash
-   php artisan db:seed --class=SampleMarketplaceSeeder --force
+   php artisan db:seed --class=CellularShopSeeder --force
    ```
 2. Add a test code of your choice to `.env`, then run `php artisan config:cache`:
    ```dotenv
    OTP_TEST_CODE=246810
    ```
-3. Sign in at `/login` with a demo number (e.g. customer `9900000001`, shop `9845000101`, technician `9845000201`) and that code.
+3. Sign in at `/login` with the Cellular Shop number `9845000101`, or any new number to sign up, and that code.
 
 The test code works **only for the demo numbers**. To add your own test numbers, list them, including the demo ones you still want: `OTP_TEST_PHONES=9900000001,9845000101,98XXXXXXXX`. Every test-code login is written to the log. **Before real customers use the site, delete `OTP_TEST_CODE`** and run `php artisan config:cache`.
 

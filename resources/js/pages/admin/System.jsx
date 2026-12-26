@@ -183,6 +183,29 @@ export function ActivityLogs() {
     );
 }
 
+/** Danger zone: wipe store data (keeps staff logins) and load the Cellular Shop catalogue. */
+function ResetStore() {
+    const toast = useToast();
+    const [open, setOpen] = useState(false);
+    const [text, setText] = useState('');
+    const act = useAction(() => post('/admin/settings/reset-store', { confirm: text }), {
+        onSuccess: (r) => { toast(r.message); setOpen(false); setText(''); },
+        onError: (e) => toast(e.message, 'error'),
+    });
+    return (
+        <section className="card mt-6 border-red-200 p-5">
+            <h2 className="font-bold text-red-700">Reset store data</h2>
+            <p className="mt-1 text-sm text-slate-600">Deletes every shop, product, order, enquiry, repair, review and complaint, and all customer, shop-owner and technician accounts. Admin and support logins, categories, brands and settings are kept. Then the Cellular Shop is loaded with its full phone and cover catalogue.</p>
+            <Button variant="danger" className="mt-4" onClick={() => setOpen(true)}>Reset store data…</Button>
+            <Modal open={open} onClose={() => setOpen(false)} title="Reset all store data?"
+                footer={<><Button variant="secondary" onClick={() => setOpen(false)}>Cancel</Button><Button variant="danger" busy={act.busy} disabled={text !== 'RESET'} onClick={() => act.run()}>Delete and reset</Button></>}>
+                <p className="text-sm text-slate-600">This cannot be undone. Type <b>RESET</b> to confirm.</p>
+                <Input className="mt-3" value={text} onChange={(e) => setText(e.target.value)} placeholder="RESET" autoCapitalize="characters" />
+            </Modal>
+        </section>
+    );
+}
+
 export function Settings() {
     const toast = useToast();
     const state = useApi('/admin/settings');
@@ -213,6 +236,7 @@ export function Settings() {
                         </Section>
                         <Button size="lg" busy={save.busy}>Save settings</Button>
                     </form>
+                    <ResetStore />
                 </div>
             )}
         </Async>

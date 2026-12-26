@@ -8,6 +8,7 @@ use App\Models\Setting;
 use App\Models\Shop;
 use App\Models\User;
 use App\Notifications\PlatformNotification;
+use App\Services\StoreReset;
 use App\Services\SupportService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Artisan;
@@ -120,3 +121,16 @@ Artisan::command('bmh:doctor', function () {
 
     return $fail ? 1 : 0;
 })->purpose('Diagnose common deployment problems (PHP, .env, database, permissions, storage link, API)');
+
+Artisan::command('bmh:reset-store {--force : Skip the confirmation question}', function (StoreReset $reset) {
+    $this->warn('This deletes ALL shops, products, orders, enquiries, repairs, reviews, complaints and every customer, shop-owner and technician account.');
+    $this->line('Kept: admin and support logins, categories, brands, phone models, areas, settings and templates. Then the Cellular Shop catalogue is loaded.');
+    if (! $this->option('force') && ! $this->confirm('Continue?')) {
+        return 1;
+    }
+    $result = $reset->run();
+    $this->info('Removed '.$result['removed']['accounts'].' account(s), '.($result['removed']['shops'] ?? 0).' shop(s), '.($result['removed']['orders'] ?? 0).' order(s).');
+    $this->info("Cellular Shop loaded with {$result['products']} products.");
+
+    return 0;
+})->purpose('Remove all store data (keeps admin/support logins) and load the Cellular Shop catalogue');

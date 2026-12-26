@@ -20,11 +20,12 @@ fs.mkdirSync(OUT, { recursive: true });
     if (setup) await setup(page);
     return page;
   }
-  async function login(page, phone) {
+  // Signs in (or signs up, giving a name and role) with the dev-mode code or the testing-phase master OTP.
+  async function login(page, phone, name, role) {
     const r = await page.request.post(B + '/api/v1/auth/otp/send', { data: { phone }, headers: { Accept: 'application/json' } });
     const sent = await r.json();
     const code = sent.debug_code || process.env.E2E_TEST_OTP || '998001'; // dev-mode code, or the testing-phase master OTP
-    const v = await page.request.post(B + '/api/v1/auth/otp/verify', { data: { phone, code }, headers: { Accept: 'application/json' } });
+    const v = await page.request.post(B + '/api/v1/auth/otp/verify', { data: { phone, code, name, role }, headers: { Accept: 'application/json' } });
     const tok = (await v.json()).token;
     await page.goto(B + '/');
     await page.evaluate((t) => localStorage.setItem('bmh_token', t), tok);
@@ -39,29 +40,26 @@ fs.mkdirSync(OUT, { recursive: true });
     }
   }
   const pub = await session('public');
-  await visit(pub, 'public', ['/', '/search?q=charger', '/search?q=nokia%203310', '/shops', '/shops/al-noor-mobiles', '/repairs', '/technicians/imran-mobile-repairs', '/login', '/staff']);
+  await visit(pub, 'public', ['/', '/search?q=charger', '/search?q=nokia%203310', '/shops', '/shops/cellular-shop', '/repairs', '/login', '/staff']);
   await pub.goto(B + '/search?category=chargers'); await pub.waitForLoadState('networkidle');
   await pub.locator('a[href^="/products/"]').first().click(); await pub.waitForLoadState('networkidle');
   await pub.screenshot({ path: `${OUT}/public_product.png` });
 
-  const cust = await session('customer', (p) => login(p, '9900000002'));
-  await visit(cust, 'customer', ['/account', '/orders', '/enquiries', '/my-repairs', '/repairs/new', '/support', '/support/new', '/notifications', '/orders/5', '/orders/2']);
+  const cust = await session('customer', (p) => login(p, '9811100001', 'Smoke Customer'));
+  await visit(cust, 'customer', ['/account', '/orders', '/enquiries', '/my-repairs', '/repairs/new', '/support', '/support/new', '/notifications']);
 
   const merch = await session('merchant', (p) => login(p, '9845000101'));
-  await visit(merch, 'merchant', ['/merchant', '/merchant/products', '/merchant/products/new', '/merchant/products/1', '/merchant/orders', '/merchant/orders/5', '/merchant/enquiries', '/merchant/reports', '/merchant/settlements', '/merchant/shop']);
+  await visit(merch, 'merchant', ['/merchant', '/merchant/products', '/merchant/products/new', '/merchant/products/1', '/merchant/orders', '/merchant/enquiries', '/merchant/reports', '/merchant/settlements', '/merchant/shop']);
 
-  const c1 = await session('customer1', (p) => login(p, '9900000001'));
-  await visit(c1, 'c1', ['/repairs/1', '/orders/1']);
-  const tech = await session('technician', (p) => login(p, '9845000202'));
-  await visit(tech, 'tech', ['/technician', '/technician/repairs', '/technician/repairs/2', '/technician/reports', '/technician/profile']);
+  const tech = await session('technician', (p) => login(p, '9811100002', 'Smoke Technician', 'technician'));
+  await visit(tech, 'tech', ['/technician/profile']);
 
   const adm = await session('admin', async (p) => {
     const r = await p.request.post(B + '/api/v1/auth/staff/login', { data: { email: 'admin@bhatkalmobilehub.in', password: 'ChangeMe@2026' }, headers: { Accept: 'application/json' } });
     const tok = (await r.json()).token; await p.goto(B + '/'); await p.evaluate((t) => localStorage.setItem('bmh_token', t), tok);
   });
   await adm.setViewportSize({ width: 1366, height: 900 });
-  await visit(adm, 'admin', ['/admin', '/admin/shops', '/admin/shops/7', '/admin/technicians', '/admin/technicians/1', '/admin/users', '/admin/users/1', '/admin/products', '/admin/orders', '/admin/orders/1', '/admin/repairs', '/admin/repairs/1',
-    '/admin/tickets', '/admin/tickets/1', '/admin/reviews', '/admin/refunds', '/admin/settlements', '/admin/commissions', '/admin/catalogue', '/admin/templates', '/admin/reports', '/admin/searches', '/admin/logs', '/admin/settings']);
+  await visit(adm, 'admin', ['/admin', '/admin/shops', '/admin/shops/1', '/admin/technicians', '/admin/users', '/admin/users/1', '/admin/products', '/admin/orders', '/admin/repairs', '/admin/tickets', '/admin/reviews', '/admin/refunds', '/admin/settlements', '/admin/commissions', '/admin/catalogue', '/admin/templates', '/admin/reports', '/admin/searches', '/admin/logs', '/admin/settings']);
   console.log(errors.length ? errors.join('\n') : 'NO ERRORS');
   await browser.close();
   process.exit(errors.length ? 1 : 0);

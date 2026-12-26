@@ -33,6 +33,9 @@ class ProductRequest extends FormRequest
             'compatible_model_ids.*' => ['integer', 'exists:phone_models,id'],
             'images' => ['nullable', 'array', 'max:8'],
             'images.*' => ['image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
+            // Links to photos the shop has the right to use (e.g. its own photos hosted elsewhere).
+            'image_urls' => ['nullable', 'array', 'max:8'],
+            'image_urls.*' => ['url:https', 'max:500'],
         ];
     }
 }

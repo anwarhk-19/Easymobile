@@ -138,10 +138,10 @@ function ProductFormInner({ product, reload }) {
     const { values, field, set } = useForm({
         name: product?.name || '', category_id: product?.category_id || '', brand_id: product?.brand_id || '', description: product?.description || '', sku: product?.sku || '',
         price: product?.price || '', discount_price: product?.discount_price || '', stock_quantity: product?.stock_quantity ?? 1, availability: product?.availability || 'in_stock',
-        status: product?.status || 'active', compatible_model_ids: product?.compatible_models?.map((m) => m.id) || [], images: [],
+        status: product?.status || 'active', compatible_model_ids: product?.compatible_models?.map((m) => m.id) || [], images: [], image_links: '',
     });
-    const save = useAction(() => post(product ? `/merchant/products/${product.id}` : '/merchant/products', { ...values, brand_id: values.brand_id || undefined, discount_price: values.discount_price || undefined }, { form: true }),
-        { onSuccess: (r) => { toast('Product saved'); product ? reload() : navigate(`/merchant/products/${r.product.id}`); }, onError: (e) => toast(e.message, 'error') });
+    const save = useAction(() => post(product ? `/merchant/products/${product.id}` : '/merchant/products', { ...values, image_links: undefined, image_urls: values.image_links.split(/\s+/).map((u) => u.trim()).filter(Boolean), brand_id: values.brand_id || undefined, discount_price: values.discount_price || undefined }, { form: true }),
+        { onSuccess: (r) => { toast('Product saved'); set('image_links')(''); product ? reload() : navigate(`/merchant/products/${r.product.id}`); }, onError: (e) => toast(e.message, 'error') });
     const removeImage = useAction((img) => del(`/merchant/products/${product.id}/images/${img}`), { onSuccess: reload });
     const destroy = useAction(() => del(`/merchant/products/${product.id}`), { onSuccess: () => { toast('Product deleted'); navigate('/merchant/products'); } });
     const e = save.errors;
@@ -174,6 +174,9 @@ function ProductFormInner({ product, reload }) {
                     {product?.images?.length > 0 && <div className="mb-3 flex flex-wrap gap-2">{product.images.map((im) => <div key={im.id} className="relative"><img src={im.url} alt="" className="h-20 w-20 rounded-xl object-cover" /><button type="button" className="absolute -right-1 -top-1 rounded-full bg-white px-1.5 text-xs shadow" onClick={() => removeImage.run(im.id)} aria-label="Remove image">✕</button></div>)}</div>}
                     <FileDrop multiple files={values.images} onChange={set('images')} hint="JPG, PNG or WEBP up to 5 MB, max 8" />
                     {e['images.0'] && <p className="mt-1 text-xs text-red-600">{e['images.0'][0]}</p>}
+                    <Field label="…or paste image links" className="mt-4" hint="One https:// link per line. Use only photos you have the right to use (your own photos, or ones the brand lets sellers use)." error={Object.entries(e).find(([k]) => k.startsWith('image_urls'))?.[1]}>
+                        <Textarea rows={2} {...field('image_links')} placeholder="https://…/photo.jpg" />
+                    </Field>
                 </Section>
                 <Button size="lg" busy={save.busy}>{product ? 'Save changes' : 'Add product'}</Button>
             </form>

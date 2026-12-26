@@ -54,7 +54,7 @@ class ProductController extends MerchantController
         $shop = $this->shop($request);
         $data = $request->validated();
         $product = DB::transaction(function () use ($shop, $data, $request) {
-            $product = Product::create(Arr::except($data, ['compatible_model_ids', 'images', 'stock_quantity']) + [
+            $product = Product::create(Arr::except($data, ['compatible_model_ids', 'images', 'image_urls', 'stock_quantity']) + [
                 'shop_id' => $shop->id,
                 'slug' => Str::slug($data['name']).'-'.Str::lower(Str::random(6)),
                 'status' => $data['status'] ?? 'active',
@@ -76,7 +76,7 @@ class ProductController extends MerchantController
         Gate::authorize('manage', $product);
         $data = $request->validated();
         DB::transaction(function () use ($product, $data, $request) {
-            $product->update(Arr::except($data, ['compatible_model_ids', 'images', 'stock_quantity', 'availability']));
+            $product->update(Arr::except($data, ['compatible_model_ids', 'images', 'image_urls', 'stock_quantity', 'availability']));
             $product->compatibleModels()->sync($data['compatible_model_ids'] ?? []);
             if ((int) $data['stock_quantity'] !== (int) $product->stock_quantity) {
                 $this->stock->set($product, (int) $data['stock_quantity'], 'manual_update');
@@ -160,6 +160,11 @@ class ProductController extends MerchantController
         $sort = (int) $product->images()->max('sort_order');
         foreach ($request->file('images', []) as $img) {
             $product->images()->create(['path' => $this->files->storePublic($img, 'products/'.$product->id), 'sort_order' => ++$sort]);
+        }
+        foreach (array_unique(array_filter((array) $request->input('image_urls', []))) as $url) {
+            if (! $product->images()->where('path', $url)->exists()) {
+                $product->images()->create(['path' => $url, 'sort_order' => ++$sort]); // served as-is (HasPublicFileUrl keeps https links)
+            }
         }
     }
 }

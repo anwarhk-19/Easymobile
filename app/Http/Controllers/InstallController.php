@@ -132,7 +132,7 @@ class InstallController extends Controller
 
             if (! empty($d['demo_data'])) {
                 Artisan::call('db:seed', ['--class' => SampleMarketplaceSeeder::class, '--force' => true]);
-                $steps[] = 'Demo shops, products, technicians, customers and orders added';
+                $steps[] = 'Cellular Shop added with its full phone, cover and accessory catalogue';
             }
         } catch (Throwable $e) {
             report($e);

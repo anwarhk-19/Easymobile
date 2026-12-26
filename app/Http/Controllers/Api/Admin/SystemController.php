@@ -8,6 +8,7 @@ use App\Models\SearchLog;
 use App\Models\Setting;
 use App\Services\AuditLogger;
 use App\Services\ReportService;
+use App\Services\StoreReset;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -46,6 +47,17 @@ class SystemController extends Controller
         AuditLogger::log('settings.updated', null, 'Updated system settings', ['before' => array_intersect_key($before, $data), 'after' => $data]);
 
         return response()->json(['settings' => Setting::allWithDefaults()]);
+    }
+
+    /** Admin → Settings → "Reset store data". Requires typing RESET. */
+    public function resetStore(Request $request, StoreReset $reset): JsonResponse
+    {
+        $request->validate(['confirm' => ['required', 'in:RESET']], ['confirm.in' => 'Type RESET in capital letters to confirm.']);
+        @set_time_limit(300);
+        $result = $reset->run();
+        AuditLogger::log('store.reset', null, 'Removed all store data and loaded the Cellular Shop catalogue', ['removed' => $result['removed'], 'products' => $result['products']]);
+
+        return response()->json(['message' => "Store data reset. Cellular Shop loaded with {$result['products']} products.", 'result' => $result]);
     }
 
     public function activityLogs(Request $request): JsonResponse
