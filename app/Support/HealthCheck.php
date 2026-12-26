@@ -88,8 +88,8 @@ final class HealthCheck
                 } catch (Throwable $e) {
                     $add('Cloudflare R2 bucket accepts uploads', false, str_contains($e->getMessage(), 'NoSuchBucket')
                         ? 'The bucket name (R2_BUCKET) does not exist on this account.'
-                        : (str_contains($e->getMessage(), 'SignatureDoesNotMatch') || str_contains($e->getMessage(), 'InvalidAccessKeyId') || str_contains($e->getMessage(), '403')
-                            ? 'Cloudflare rejected the keys. Check R2_ACCESS_KEY_ID / R2_SECRET_ACCESS_KEY, and that the token has Object Read & Write on this bucket.'
+                        : (str_contains($e->getMessage(), 'AccessDenied') || str_contains($e->getMessage(), 'SignatureDoesNotMatch') || str_contains($e->getMessage(), 'InvalidAccessKeyId') || str_contains($e->getMessage(), '403')
+                            ? 'Cloudflare refused (Access Denied). Create an R2 API token with Object Read & Write on this bucket and no IP filter, put its keys in R2_ACCESS_KEY_ID / R2_SECRET_ACCESS_KEY, then php artisan config:cache.'
                             : 'Could not reach the bucket. Check R2_ENDPOINT (https://<account-id>.r2.cloudflarestorage.com).'));
                 }
             }

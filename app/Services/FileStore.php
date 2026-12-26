@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
@@ -17,9 +18,20 @@ class FileStore
     public function storePublic(UploadedFile $file, string $dir): string
     {
         $disk = config('filesystems.media', 'public');
-        $path = $file->storeAs($dir, Str::uuid().'.'.$file->extension(), $disk);
+        $name = Str::uuid().'.'.$file->extension();
+        if ($disk === 'public') {
+            return $file->storeAs($dir, $name, 'public');
+        }
 
-        return $disk === 'public' ? $path : Storage::disk($disk)->url($path);
+        try {
+            return Storage::disk($disk)->url($file->storeAs($dir, $name, $disk));
+        } catch (\Throwable $e) {
+            // Cloud storage refused or failed (wrong keys, permissions, network): keep the shop working by saving
+            // the photo on this server instead, and log why so /status and the logs show what to fix.
+            Log::error("Upload to {$disk} failed, saved on this server instead: ".Str::limit($e->getMessage(), 300));
+
+            return $file->storeAs($dir, $name, 'public');
+        }
     }
 
     /** Private files (verification documents, evidence, repair photos) — never web-accessible directly. */
