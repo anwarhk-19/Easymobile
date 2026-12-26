@@ -34,7 +34,7 @@ export function QuickActions({ actions }) {
     return (
         <div className="grid grid-cols-4 gap-2" role="navigation" aria-label="Quick actions">
             {actions.map((a) => (
-                <Link key={a.label} to={a.to} className={`flex flex-col items-center gap-1.5 rounded-2xl p-3 text-center text-xs font-semibold transition ${a.primary ? 'bg-brand-600 text-white hover:bg-brand-700' : 'card text-slate-700 hover:border-brand-500'}`}>
+                <Link key={a.label} to={a.to} className={`flex flex-col items-center gap-1.5 pressable rounded-2xl p-3 text-center text-xs font-semibold ${a.primary ? 'bg-night-900 text-brand-200 hover:bg-night-700' : 'card text-slate-700 hover:border-brand-400'}`}>
                     <Icon name={a.icon} className="h-5 w-5" />{a.label}
                 </Link>
             ))}

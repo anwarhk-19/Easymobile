@@ -7,10 +7,16 @@ import { useMeta } from '../lib/hooks';
 import { label } from '../lib/format';
 import { guestOrders } from '../lib/guestOrders';
 
+/** Re-mounts on route change so each page rises in (260ms; fades only with reduced motion). */
+function RouteFade({ children }) {
+    const { pathname } = useLocation();
+    return <div key={pathname} className="anim-enter">{children}</div>;
+}
+
 export function Logo({ light }) {
     return (
         <Link to="/" className="flex items-center gap-2" aria-label="Bhatkal Mobile Hub home">
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-brand-500 to-brand-700 text-white shadow-sm"><Icon name="smartphone" className="h-5 w-5" strokeWidth={2} /></span>
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-night-700 to-night-950 text-brand-300 ring-1 ring-brand-500/30 shadow-sm"><Icon name="smartphone" className="h-5 w-5" strokeWidth={2} /></span>
             <span className={`text-[17px] font-extrabold leading-tight tracking-tight ${light ? 'text-white' : 'text-slate-900'}`}>Bhatkal<span className="text-brand-600"> Mobile Hub</span></span>
         </Link>
     );
@@ -43,7 +49,7 @@ export function PublicLayout() {
                     <Logo />
                     <nav className="hidden items-center gap-1 text-sm font-semibold text-slate-600 md:flex">
                         {[['/search', 'Products'], ['/shops', 'Shops'], ['/repairs', 'Repairs']].map(([to, t]) => (
-                            <NavLink key={to} to={to} className={({ isActive }) => `rounded-lg px-3 py-2 hover:bg-slate-100 ${isActive ? 'text-brand-700' : ''}`}>{t}</NavLink>
+                            <NavLink key={to} to={to} className={({ isActive }) => `rounded-lg px-3 py-2 hover:bg-slate-100 ${isActive ? 'text-night-900 underline decoration-brand-500 decoration-2 underline-offset-[10px]' : ''}`}>{t}</NavLink>
                         ))}
                     </nav>
                     <div className="flex items-center gap-1">
@@ -51,12 +57,12 @@ export function PublicLayout() {
                         {user ? (
                             <Link to={user.role === 'customer' ? '/account' : homeFor(user.role)} className="hidden items-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100 md:flex"><Icon name="user" className="h-4 w-4" />{user.role === 'customer' ? user.name.split(' ')[0] : `${label(user.role)} portal`}</Link>
                         ) : (
-                            <Link to="/login" className="hidden rounded-xl bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700 md:block">Sign in</Link>
+                            <Link to="/login" className="hidden pressable rounded-xl bg-night-900 px-4 py-2 text-sm font-semibold text-brand-200 hover:bg-night-700 md:block">Sign in</Link>
                         )}
                     </div>
                 </div>
             </header>
-            <main className="mx-auto max-w-6xl px-4 py-5"><Outlet /></main>
+            <main className="mx-auto max-w-6xl px-4 py-5"><RouteFade><Outlet /></RouteFade></main>
             <footer className="mt-10 hidden border-t border-slate-200 bg-white md:block">
                 <div className="mx-auto grid max-w-6xl gap-6 px-4 py-8 text-sm text-slate-600 md:grid-cols-4">
                     <div className="md:col-span-2"><Logo /><p className="mt-3 max-w-sm">The local marketplace for mobile phones, accessories and repairs in {meta?.settings?.default_city || 'Bhatkal'}. Compare shops, check stock and book trusted technicians.</p></div>
@@ -66,8 +72,10 @@ export function PublicLayout() {
             </footer>
             <nav className="fixed inset-x-0 bottom-0 z-30 flex border-t border-slate-200 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden [&>a]:flex-1" aria-label="Main">
                 {nav.map(([to, icon, t]) => (
-                    <NavLink key={t} to={to} end={to === '/'} className={({ isActive }) => `flex flex-col items-center gap-0.5 py-2.5 text-[11px] font-semibold ${isActive ? 'text-brand-700' : 'text-slate-500'}`}>
-                        <Icon name={icon} className="h-5 w-5" />{t}
+                    <NavLink key={t} to={to} end={to === '/'} className={({ isActive }) => `pressable group flex flex-col items-center gap-0.5 py-1.5 text-[11px] font-semibold ${isActive ? 'text-night-900' : 'text-slate-500'}`}>
+                        {({ isActive }) => (<>
+                            <span className={`flex h-7 w-12 items-center justify-center rounded-full transition-[background-color,color] duration-200 ${isActive ? 'bg-night-900 text-brand-300' : ''}`}><Icon name={icon} className="h-5 w-5" /></span>{t}
+                        </>)}
                     </NavLink>
                 ))}
             </nav>
@@ -115,7 +123,7 @@ export function PortalLayout({ portal }) {
         <nav className="space-y-0.5 p-3" aria-label={`${cfg.title} navigation`}>
             {items.map(([path, icon, t]) => (
                 <NavLink key={path} to={`/${portal}${path ? '/' + path : ''}`} end={!path}
-                    className={({ isActive }) => `flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition ${isActive ? 'bg-brand-50 text-brand-700' : 'text-slate-600 hover:bg-slate-100'}`}>
+                    className={({ isActive }) => `pressable flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold ${isActive ? 'bg-night-900 text-brand-200 shadow-sm' : 'text-slate-600 hover:bg-slate-100'}`}>
                     <Icon name={icon} className="h-[18px] w-[18px]" />{t}
                 </NavLink>
             ))}
@@ -159,7 +167,7 @@ export function PortalLayout({ portal }) {
             <div className="min-w-0 flex-1 pb-20 lg:pb-0">
                 <header className="sticky top-0 z-30 flex h-14 items-center justify-between gap-3 border-b border-slate-200 bg-white/90 px-4 backdrop-blur lg:h-16">
                     <div className="flex min-w-0 items-center gap-2.5">
-                        <Link to={to('')} className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-brand-500 to-brand-700 text-white lg:hidden" aria-label="Portal home"><Icon name="smartphone" className="h-4 w-4" strokeWidth={2} /></Link>
+                        <Link to={to('')} className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-night-700 to-night-950 text-brand-300 ring-1 ring-brand-500/30 lg:hidden" aria-label="Portal home"><Icon name="smartphone" className="h-4 w-4" strokeWidth={2} /></Link>
                         <span className="truncate text-sm font-bold text-slate-900">{cfg.title} portal</span>
                     </div>
                     <div className="flex items-center gap-1">
@@ -167,7 +175,7 @@ export function PortalLayout({ portal }) {
                         <NotificationBell />
                     </div>
                 </header>
-                <main className="mx-auto max-w-6xl px-4 py-5 lg:py-6"><Outlet /></main>
+                <main className="mx-auto max-w-6xl px-4 py-5 lg:py-6"><RouteFade><Outlet /></RouteFade></main>
             </div>
 
             {/* Phone bottom tab bar */}

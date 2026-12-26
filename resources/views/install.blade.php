@@ -17,18 +17,18 @@
         label { display: block; font-weight: 600; font-size: 14px; margin: 12px 0 4px; }
         label:first-child { margin-top: 0; }
         input[type=text], input[type=email], input[type=password], input[type=url], input[type=number] { width: 100%; padding: 11px 12px; border: 1px solid #cbd5e1; border-radius: 10px; font: inherit; background: #fff; }
-        input:focus { outline: 2px solid #14a38b; border-color: #14a38b; }
+        input:focus { outline: 2px solid #c49a35; border-color: #c49a35; }
         .hint { font-size: 12.5px; color: #64748b; margin-top: 3px; }
         .check { display: flex; gap: 8px; align-items: flex-start; font-weight: 500; margin-top: 12px; }
         .check input { margin-top: 4px; }
-        button { width: 100%; margin-top: 20px; padding: 13px; border: 0; border-radius: 12px; background: #0d8573; color: #fff; font: 600 16px system-ui, sans-serif; }
+        button { width: 100%; margin-top: 20px; padding: 13px; border: 0; border-radius: 12px; background: #121212; color: #fff; font: 600 16px system-ui, sans-serif; }
         button:disabled { opacity: .6; }
         .errors { background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; border-radius: 12px; padding: 12px 14px; margin-bottom: 14px; }
         .errors li { margin: 2px 0; }
         .ok { background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; border-radius: 12px; padding: 14px; }
         .ok li { margin: 4px 0; }
-        a.btn { display: block; text-align: center; margin-top: 12px; padding: 12px; border-radius: 12px; background: #0d8573; color: #fff; text-decoration: none; font-weight: 600; }
-        a.btn.alt { background: #fff; color: #0d8573; border: 1px solid #0d8573; }
+        a.btn { display: block; text-align: center; margin-top: 12px; padding: 12px; border-radius: 12px; background: #121212; color: #fff; text-decoration: none; font-weight: 600; }
+        a.btn.alt { background: #fff; color: #121212; border: 1px solid #121212; }
         code { background: #f1f5f9; padding: 1px 5px; border-radius: 4px; }
         table { width: 100%; border-collapse: collapse; font-size: 14px; }
         td { padding: 6px 4px; border-top: 1px solid #f1f5f9; }

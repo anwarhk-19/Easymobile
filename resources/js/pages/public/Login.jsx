@@ -20,9 +20,9 @@ function AuthShell({ step, total, title, subtitle, onBack, children }) {
     return (
         <div className="mx-auto max-w-md py-4 sm:py-8">
             <div className="card overflow-hidden">
-                <div className="bg-gradient-to-br from-brand-600 to-brand-800 px-6 pb-6 pt-5 text-white">
+                <div className="surface-night px-6 pb-6 pt-5 text-white">
                     <div className="flex items-center justify-between">
-                        {onBack ? <button type="button" onClick={onBack} className="-ml-2 rounded-lg p-2 text-white/90 hover:bg-white/10" aria-label="Back"><Icon name="back" /></button> : <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/15"><Icon name="smartphone" className="h-5 w-5" strokeWidth={2} /></span>}
+                        {onBack ? <button type="button" onClick={onBack} className="-ml-2 rounded-lg p-2 text-white/90 hover:bg-white/10" aria-label="Back"><Icon name="back" /></button> : <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/5 text-brand-300 ring-1 ring-brand-400/30"><Icon name="smartphone" className="h-5 w-5" strokeWidth={2} /></span>}
                         {total > 1 && (
                             <ol className="flex gap-1.5" aria-label={`Step ${step} of ${total}`}>
                                 {Array.from({ length: total }, (_, i) => <li key={i} className={`h-1.5 rounded-full transition-all ${i < step ? 'w-6 bg-white' : 'w-3 bg-white/35'}`} />)}
@@ -30,7 +30,7 @@ function AuthShell({ step, total, title, subtitle, onBack, children }) {
                         )}
                     </div>
                     <h1 className="mt-4 text-2xl font-extrabold tracking-tight">{title}</h1>
-                    {subtitle && <p className="mt-1 text-sm text-brand-50/90">{subtitle}</p>}
+                    {subtitle && <p className="mt-1 text-sm text-white/65">{subtitle}</p>}
                 </div>
                 <div className="p-6">{children}</div>
             </div>
@@ -140,7 +140,7 @@ export function Login() {
                     <div className="grid grid-cols-3 gap-2">{ROLES.map(([r, icon, t, d]) => (
                         <label key={r} className={`flex cursor-pointer flex-col items-center gap-1.5 rounded-2xl border-2 p-3 text-center transition ${role === r ? 'border-brand-600 bg-brand-50' : 'border-slate-200 hover:border-slate-300'}`}>
                             <input type="radio" name="role" value={r} checked={role === r} onChange={() => setRole(r)} className="sr-only" />
-                            <span className={`rounded-xl p-2 ${role === r ? 'bg-brand-600 text-white' : 'bg-slate-100 text-slate-500'}`}><Icon name={icon} className="h-5 w-5" /></span>
+                            <span className={`rounded-xl p-2 ${role === r ? 'bg-night-900 text-brand-300' : 'bg-slate-100 text-slate-500'}`}><Icon name={icon} className="h-5 w-5" /></span>
                             <span className="text-sm font-bold leading-tight text-slate-900">{t}</span>
                             <span className="text-[11px] leading-tight text-slate-500">{d}</span>
                         </label>

@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
+import ProductViewer from '../../components/ProductViewer';
 import Icon from '../../components/icons';
-import { Freshness, ProductCard, ProductImage } from '../../components/cards';
+import { Freshness, ProductCard } from '../../components/cards';
 import EnquiryModal from '../../components/EnquiryModal';
 import OrderRequestModal from '../../components/OrderRequestModal';
 import { Async, Badge, Button, Section, StatusBadge, Stars, WhatsAppButton } from '../../components/ui';
@@ -44,7 +45,6 @@ export default function ProductDetail() {
     const { user } = useAuth();
     const navigate = useNavigate();
     const toast = useToast();
-    const [img, setImg] = useState(0);
     const [modal, setModal] = useState(null);
     // Orders work as a guest (name + mobile number); enquiries need an account.
     const requireCustomer = (m) => (!user ? (m === 'order' ? setModal(m) : navigate(`/login?next=/products/${slug}`))
@@ -60,12 +60,7 @@ export default function ProductDetail() {
                         <nav className="mb-3 truncate text-sm text-slate-500"><Link to="/search" className="hover:text-brand-700">Products</Link> / <Link to={`/search?category=${product.category.slug}`} className="hover:text-brand-700">{product.category.name}</Link></nav>
                         <div className="grid gap-5 md:grid-cols-2 md:gap-8">
                             <div className="md:sticky md:top-20 md:self-start">
-                                <div className="card overflow-hidden"><ProductImage product={{ ...product, primary_image: product.images[img] }} className="aspect-[4/3] max-h-[38vh] md:aspect-square md:max-h-none" /></div>
-                                {product.images.length > 1 && (
-                                    <div className="mt-2 flex gap-2 overflow-x-auto">{product.images.map((im, i) => (
-                                        <button key={im.id} onClick={() => setImg(i)} className={`h-16 w-16 shrink-0 overflow-hidden rounded-xl border-2 ${i === img ? 'border-brand-600' : 'border-transparent'}`} aria-label={`Image ${i + 1}`}><img src={im.url} alt="" className="h-full w-full object-cover" /></button>
-                                    ))}</div>
-                                )}
+                                <ProductViewer product={product} />
                             </div>
                             <div>
                                 {product.brand && <p className="text-sm font-semibold text-brand-700">{product.brand.name}</p>}
@@ -117,7 +112,7 @@ export default function ProductDetail() {
                             <Button className="flex-1" disabled={unavailable} onClick={() => requireCustomer('order')}>Request order</Button>
                         </div>
                         <EnquiryModal open={modal === 'enquiry'} onClose={() => setModal(null)} product={product} shop={shop} />
-                        {modal === 'order' && <OrderRequestModal open onClose={() => setModal(null)} product={product} shop={shop} />}
+                        <OrderRequestModal open={modal === 'order'} onClose={() => setModal(null)} product={product} shop={shop} />
                     </div>
                 );
             }}

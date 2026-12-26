@@ -6,7 +6,7 @@ import { BASE } from '../lib/api';
 
 export function Button({ as: As = 'button', variant = 'primary', size = 'md', busy, className = '', children, ...props }) {
     const v = {
-        primary: 'bg-brand-600 text-white hover:bg-brand-700 shadow-sm',
+        primary: 'bg-night-900 text-white hover:bg-night-700 shadow-[inset_0_1px_0_rgb(255_255_255/0.08),0_1px_2px_rgb(0_0_0/0.2)]',
         secondary: 'bg-white text-slate-800 border border-slate-300 hover:bg-slate-50',
         ghost: 'text-slate-700 hover:bg-slate-100',
         danger: 'bg-red-600 text-white hover:bg-red-700',
@@ -16,7 +16,7 @@ export function Button({ as: As = 'button', variant = 'primary', size = 'md', bu
     const s = { sm: 'px-3 py-1.5 text-sm rounded-lg', md: 'px-4 py-2.5 text-[15px] rounded-xl', lg: 'px-5 py-3 text-base rounded-xl' }[size];
     const disabled = busy || props.disabled;
     return (
-        <As className={`inline-flex items-center justify-center gap-2 font-semibold transition disabled:cursor-not-allowed disabled:opacity-60 ${v} ${s} ${className}`} {...props} disabled={As === 'button' ? disabled : undefined} aria-busy={busy || undefined}>
+        <As className={`pressable inline-flex select-none items-center justify-center gap-2 font-semibold disabled:cursor-not-allowed disabled:opacity-60 ${v} ${s} ${className}`} {...props} disabled={As === 'button' ? disabled : undefined} aria-busy={busy || undefined}>
             {busy && <Spinner className="h-4 w-4" />}
             {children}
         </As>
@@ -45,12 +45,12 @@ export function Loading({ label: text = 'Loading…' }) {
 }
 
 export function Skeleton({ className = 'h-4 w-full' }) {
-    return <div className={`animate-pulse rounded-lg bg-slate-200/80 ${className}`} />;
+    return <div className={`skeleton rounded-lg ${className}`} />;
 }
 
 export function CardGridSkeleton({ count = 8 }) {
     return (
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+        <div className="stagger grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
             {Array.from({ length: count }).map((_, i) => (
                 <div key={i} className="card overflow-hidden"><Skeleton className="aspect-[4/3] rounded-none" /><div className="space-y-2 p-3"><Skeleton className="h-3 w-3/4" /><Skeleton className="h-4 w-1/2" /></div></div>
             ))}
@@ -86,7 +86,8 @@ export function Async({ state, children, skeleton }) {
     if (state.loading && !state.data) return skeleton || <Loading />;
     if (state.error) return <ErrorState error={state.error} onRetry={state.reload} />;
     if (!state.data) return null;
-    return children(state.data);
+    // Content that just finished loading rises in gently (not on background reloads: same element stays mounted).
+    return <div className="anim-enter">{children(state.data)}</div>;
 }
 
 export function Badge({ tone = 'slate', children, className = '' }) {
@@ -156,6 +157,16 @@ export function Checkbox({ label: text, className = '', ...p }) {
 
 export function Modal({ open, onClose, title, children, footer, size = 'max-w-lg' }) {
     const ref = useRef();
+    // Keep the dialog mounted briefly after closing so it can animate out (exit is faster than entry).
+    const [shown, setShown] = useState(open);
+    const [closing, setClosing] = useState(false);
+    useEffect(() => {
+        if (open) { setShown(true); setClosing(false); return undefined; }
+        if (!shown) return undefined;
+        setClosing(true);
+        const t = setTimeout(() => { setShown(false); setClosing(false); }, 200);
+        return () => clearTimeout(t);
+    }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
     useEffect(() => {
         if (!open) return;
         const onKey = (e) => e.key === 'Escape' && onClose?.();
@@ -164,13 +175,14 @@ export function Modal({ open, onClose, title, children, footer, size = 'max-w-lg
         ref.current?.querySelector('input,textarea,select,button')?.focus();
         return () => { document.removeEventListener('keydown', onKey); document.body.style.overflow = ''; };
     }, [open, onClose]);
-    if (!open) return null;
+    if (!shown) return null;
     return (
-        <div className="fixed inset-0 z-50 flex items-end justify-center bg-slate-900/50 p-0 backdrop-blur-[2px] sm:items-center sm:p-4" onMouseDown={(e) => e.target === e.currentTarget && onClose?.()}>
-            <div ref={ref} role="dialog" aria-modal="true" aria-label={title} className={`flex max-h-[92vh] w-full ${size} flex-col rounded-t-3xl bg-white shadow-2xl sm:rounded-3xl`}>
+        <div className="modal-overlay fixed inset-0 z-50 flex items-end justify-center bg-slate-900/50 p-0 backdrop-blur-[2px] sm:items-center sm:p-4" data-closing={closing || undefined} onMouseDown={(e) => e.target === e.currentTarget && onClose?.()}>
+            <div ref={ref} role="dialog" aria-modal="true" aria-label={title} className={`modal-panel flex max-h-[92vh] w-full ${size} flex-col rounded-t-3xl bg-white shadow-2xl sm:rounded-3xl`}>
+                <div className="mx-auto mt-2 h-1 w-10 rounded-full bg-slate-200 sm:hidden" aria-hidden="true" />
                 <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
                     <h2 className="text-lg font-bold text-slate-900">{title}</h2>
-                    <button type="button" onClick={onClose} className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100" aria-label="Close"><Icon name="x" /></button>
+                    <button type="button" onClick={onClose} className="pressable rounded-lg p-1.5 text-slate-500 hover:bg-slate-100" aria-label="Close"><Icon name="x" /></button>
                 </div>
                 <div className="overflow-y-auto px-5 py-4">{children}</div>
                 {footer && <div className="flex justify-end gap-2 border-t border-slate-100 px-5 py-3.5">{footer}</div>}

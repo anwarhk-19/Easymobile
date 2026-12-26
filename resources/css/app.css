@@ -5,19 +5,28 @@
 
 @theme {
     --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
-    --color-brand-50: #effcf9;
-    --color-brand-100: #c9f5ec;
-    --color-brand-200: #94e9da;
-    --color-brand-500: #14a38b;
-    --color-brand-600: #0d8573;
-    --color-brand-700: #0f6a5e;
-    --color-brand-800: #11554d;
-    --color-brand-900: #0d3b36;
-    --color-accent-50: #fff8ed;
-    --color-accent-100: #ffeed4;
-    --color-accent-500: #f59e0b;
-    --color-accent-600: #d97706;
-    --color-ink: #0f172a;
+    /* Gold. 700+ is for text on white (readable contrast); 400-600 for fills, icons and accents. */
+    --color-brand-50: #fbf8ef;
+    --color-brand-100: #f6edd2;
+    --color-brand-200: #ecd9a3;
+    --color-brand-300: #e0c375;
+    --color-brand-400: #d4ad4e;
+    --color-brand-500: #c49a35;
+    --color-brand-600: #a67f24;
+    --color-brand-700: #84651c;
+    --color-brand-800: #654d17;
+    --color-brand-900: #3f3011;
+    --color-accent-50: #fbf8ef;
+    --color-accent-100: #f6edd2;
+    --color-accent-500: #d4ad4e;
+    --color-accent-600: #c49a35;
+    /* Matte black. */
+    --color-night-950: #0a0a0a;
+    --color-night-900: #121212;
+    --color-night-800: #1b1b1b;
+    --color-night-700: #262626;
+    --color-night-600: #3a3a3a;
+    --color-ink: #121212;
 }
 
 @layer base {
@@ -34,11 +43,102 @@
     .input { @apply block w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-[15px] text-slate-900 placeholder:text-slate-400 transition focus:border-brand-500 focus:ring-4 focus:ring-brand-100 focus:outline-none disabled:bg-slate-100; }
     .label { @apply mb-1.5 block text-sm font-medium text-slate-700; }
     .chip { @apply inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-sm font-medium text-slate-700 transition hover:border-brand-500 hover:text-brand-700; }
-    .chip-active { @apply border-brand-600 bg-brand-600 text-white hover:text-white; }
+    .chip-active { @apply border-night-900 bg-night-900 text-brand-200 hover:border-night-900 hover:text-brand-100; }
     .table-wrap { @apply overflow-x-auto; }
     .table-wrap table { @apply w-full text-left text-sm; }
     .table-wrap th { @apply whitespace-nowrap border-b border-slate-200 bg-slate-50 px-4 py-3 text-xs font-semibold uppercase tracking-wide text-slate-500; }
     .table-wrap td { @apply border-b border-slate-100 px-4 py-3 align-top; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { scrollbar-width: none; }
+}
+
+/* ------------------------------------------------------------------
+   Motion. One set of curves and durations for the whole app.
+   Only transform/opacity animate (GPU, no layout). Enter = ease-out,
+   exits are faster than entrances. Hover effects only on real pointers.
+   ------------------------------------------------------------------ */
+@theme {
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+    --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+@keyframes fade-up { from { opacity: 0; transform: translateY(6px); } }
+@keyframes fade-in { from { opacity: 0; } }
+@keyframes scale-in { from { opacity: 0; transform: scale(0.96); } }
+@keyframes sheet-up { from { transform: translateY(100%); } }
+@keyframes fade-out { to { opacity: 0; } }
+@keyframes scale-out { to { opacity: 0; transform: scale(0.97); } }
+@keyframes sheet-down { to { transform: translateY(100%); } }
+@keyframes shimmer { to { transform: translateX(100%); } }
+@keyframes ring-pulse { 0% { box-shadow: 0 0 0 0 rgb(196 154 53 / 0.5); } 100% { box-shadow: 0 0 0 10px rgb(196 154 53 / 0); } }
+@keyframes pop { 0% { transform: scale(0.9); } 60% { transform: scale(1.06); } 100% { transform: scale(1); } }
+
+@layer components {
+    /* Content that just loaded, and route changes: a short, small rise. */
+    .anim-enter { animation: fade-up 260ms var(--ease-out) both; }
+    .anim-fade { animation: fade-in 200ms ease both; }
+
+    /* Cascading lists (cards, categories). Short gaps; capped so long lists don't wait. */
+    .stagger > * { animation: fade-up 320ms var(--ease-out) both; }
+    .stagger > *:nth-child(2) { animation-delay: 40ms; }
+    .stagger > *:nth-child(3) { animation-delay: 80ms; }
+    .stagger > *:nth-child(4) { animation-delay: 120ms; }
+    .stagger > *:nth-child(5) { animation-delay: 160ms; }
+    .stagger > *:nth-child(6) { animation-delay: 200ms; }
+    .stagger > *:nth-child(n + 7) { animation-delay: 240ms; }
+
+    /* Anything pressable: instant "heard you" feedback. */
+    .pressable { transition: transform 160ms var(--ease-out), background-color 150ms ease, border-color 150ms ease, color 150ms ease, box-shadow 200ms ease, opacity 150ms ease; }
+    .pressable:active:not(:disabled) { transform: scale(0.97); }
+
+    /* Modal: sheet from the bottom on phones, gentle scale on larger screens. */
+    .modal-overlay { animation: fade-in 200ms ease both; }
+    .modal-panel { animation: sheet-up 380ms var(--ease-drawer) both; }
+    .modal-overlay[data-closing] { animation: fade-out 160ms ease both; }
+    .modal-overlay[data-closing] .modal-panel { animation: sheet-down 200ms var(--ease-out) both; }
+    @media (min-width: 640px) {
+        .modal-panel { animation: scale-in 220ms var(--ease-out) both; }
+        .modal-overlay[data-closing] .modal-panel { animation: scale-out 150ms ease both; }
+    }
+
+    /* Toasts rise from where they live and leave the same way, faster. */
+    .toast { transition: opacity 220ms var(--ease-out), transform 260ms var(--ease-out); }
+    @starting-style { .toast { opacity: 0; transform: translateY(12px) scale(0.98); } }
+    .toast[data-leaving] { opacity: 0; transform: translateY(8px) scale(0.98); transition-duration: 160ms; }
+
+    /* Skeletons: a soft light sweep instead of blinking. */
+    .skeleton { position: relative; overflow: hidden; background: rgb(226 232 240 / 0.8); }
+    .skeleton::after { content: ''; position: absolute; inset: 0; transform: translateX(-100%); background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.6), transparent); animation: shimmer 1.3s ease-in-out infinite; }
+
+    .pulse-ring { animation: ring-pulse 1.6s var(--ease-out) infinite; }
+    .pop { animation: pop 300ms var(--ease-out); }
+
+    /* Lift on hover: pointer devices only (taps would leave cards stuck "lifted"). */
+    .lift { transition: transform 220ms var(--ease-out), box-shadow 220ms ease, border-color 150ms ease; }
+    @media (hover: hover) and (pointer: fine) {
+        .lift:hover { transform: translateY(-2px); box-shadow: 0 10px 24px -12px rgb(15 23 42 / 0.18); border-color: rgb(203 213 225); }
+        .group:hover .zoom-on-hover { transform: scale(1.04); }
+    }
+    .zoom-on-hover { transition: transform 400ms var(--ease-out); }
+}
+
+@layer components {
+    /* Matte black surface with a soft gold glow: hero, sign-in header, highlights. */
+    .surface-night { background: radial-gradient(120% 90% at 85% 0%, rgb(196 154 53 / 0.22), transparent 55%), linear-gradient(160deg, #1b1b1b 0%, #0e0e0e 60%, #0a0a0a 100%); }
+    .gold-text { background: linear-gradient(100deg, #f3e2ad 0%, #d4ad4e 45%, #f6e7b8 70%, #c49a35 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .gold-hairline { box-shadow: inset 0 0 0 1px rgb(212 173 78 / 0.28); }
+}
+
+@layer base {
+    ::selection { background: var(--color-brand-100); color: var(--color-brand-900); }
+    .tabular { font-variant-numeric: tabular-nums; }
+}
+
+/* Reduced motion: keep fades that help comprehension, drop movement. */
+@media (prefers-reduced-motion: reduce) {
+    .anim-enter, .stagger > *, .modal-panel, .modal-overlay[data-closing] .modal-panel { animation: fade-in 150ms ease both !important; }
+    .pressable:active:not(:disabled), .lift:hover, .group:hover .zoom-on-hover { transform: none !important; }
+    .pulse-ring, .skeleton::after { animation: none !important; }
+    .toast, .toast[data-leaving] { transform: none !important; }
 }
