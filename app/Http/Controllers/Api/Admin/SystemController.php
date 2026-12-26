@@ -49,6 +49,17 @@ class SystemController extends Controller
         return response()->json(['settings' => Setting::allWithDefaults()]);
     }
 
+    /** Admin → Settings → "Keep only Cellular Shop". Requires typing DELETE. */
+    public function keepCellularShop(Request $request, StoreReset $reset): JsonResponse
+    {
+        $request->validate(['confirm' => ['required', 'in:DELETE']], ['confirm.in' => 'Type DELETE in capital letters to confirm.']);
+        @set_time_limit(300);
+        $r = $reset->keepOnlyCellularShop();
+        AuditLogger::log('store.keep_cellular_shop', null, "Removed {$r['shops_removed']} other shop(s); kept the Cellular Shop", $r);
+
+        return response()->json(['message' => "Removed {$r['shops_removed']} other shop(s). Cellular Shop has {$r['cellular_products']} products.", 'result' => $r]);
+    }
+
     /** Admin → Settings → "Reset store data". Requires typing RESET. */
     public function resetStore(Request $request, StoreReset $reset): JsonResponse
     {

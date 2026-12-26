@@ -134,3 +134,16 @@ Artisan::command('bmh:reset-store {--force : Skip the confirmation question}', f
 
     return 0;
 })->purpose('Remove all store data (keeps admin/support logins) and load the Cellular Shop catalogue');
+
+Artisan::command('bmh:keep-cellular-shop {--force : Skip the confirmation question}', function (StoreReset $reset) {
+    $this->warn('This deletes every shop except the Cellular Shop, with their products, orders, enquiries and reviews, and those shops\' owner accounts.');
+    $this->line('Kept: the Cellular Shop with its products and photos, customers, technicians and admin/support logins.');
+    if (! $this->option('force') && ! $this->confirm('Continue?')) {
+        return 1;
+    }
+    $r = $reset->keepOnlyCellularShop();
+    $this->info("Removed {$r['shops_removed']} shop(s), {$r['products_removed']} product(s), {$r['orders_removed']} order(s) and {$r['owners_removed']} owner account(s).");
+    $this->info("Cellular Shop has {$r['cellular_products']} products.");
+
+    return 0;
+})->purpose('Delete all shops except the Cellular Shop');

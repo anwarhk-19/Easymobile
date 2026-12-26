@@ -183,6 +183,29 @@ export function ActivityLogs() {
     );
 }
 
+/** Danger zone: delete every shop except the Cellular Shop (its products, photos and all other accounts stay). */
+function KeepCellularShop() {
+    const toast = useToast();
+    const [open, setOpen] = useState(false);
+    const [text, setText] = useState('');
+    const act = useAction(() => post('/admin/settings/keep-cellular-shop', { confirm: text }), {
+        onSuccess: (r) => { toast(r.message); setOpen(false); setText(''); },
+        onError: (e) => toast(e.message, 'error'),
+    });
+    return (
+        <section className="card mt-6 border-amber-200 p-5">
+            <h2 className="font-bold text-amber-800">Keep only Cellular Shop</h2>
+            <p className="mt-1 text-sm text-slate-600">Deletes every other shop with its products, orders, enquiries and reviews, and those shops’ owner accounts. The Cellular Shop with its products and photos, customers, technicians and staff logins are kept.</p>
+            <Button variant="secondary" className="mt-4" onClick={() => setOpen(true)}>Remove other shops…</Button>
+            <Modal open={open} onClose={() => setOpen(false)} title="Remove all other shops?"
+                footer={<><Button variant="secondary" onClick={() => setOpen(false)}>Cancel</Button><Button variant="danger" busy={act.busy} disabled={text !== 'DELETE'} onClick={() => act.run()}>Remove other shops</Button></>}>
+                <p className="text-sm text-slate-600">This cannot be undone. Type <b>DELETE</b> to confirm.</p>
+                <Input className="mt-3" value={text} onChange={(e) => setText(e.target.value)} placeholder="DELETE" autoCapitalize="characters" />
+            </Modal>
+        </section>
+    );
+}
+
 /** Danger zone: wipe store data (keeps staff logins) and load the Cellular Shop catalogue. */
 function ResetStore() {
     const toast = useToast();
@@ -236,6 +259,7 @@ export function Settings() {
                         </Section>
                         <Button size="lg" busy={save.busy}>Save settings</Button>
                     </form>
+                    <KeepCellularShop />
                     <ResetStore />
                 </div>
             )}

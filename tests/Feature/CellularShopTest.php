@@ -92,4 +92,33 @@ class CellularShopTest extends TestCase
             'image_urls' => ['javascript:alert(1)'],
         ])->assertStatus(422);
     }
+
+    public function test_keep_only_cellular_shop_removes_other_shops_and_keeps_everything_else(): void
+    {
+        $this->seed(PlatformSeeder::class);
+        $this->seed(CellularShopSeeder::class);
+        $cellular = Shop::first();
+        $own = Product::where('shop_id', $cellular->id)->first();
+        $own->images()->create(['path' => 'https://pub-x.r2.dev/products/1/a.jpg', 'sort_order' => 1]);
+
+        $other = $this->shop(['name' => 'Other Mobiles']);
+        $otherProduct = $this->product($other);
+        $customer = $this->customer();
+        $tech = $this->technician();
+        app(OrderService::class)->createRequest($customer, $other, [['product_id' => $otherProduct->id, 'quantity' => 1]], ['fulfilment' => 'pickup']);
+        $count = Product::where('shop_id', $cellular->id)->count();
+
+        $admin = User::where('role', 'admin')->first();
+        $this->actingAsUser($admin)->postJson('/api/v1/admin/settings/keep-cellular-shop', ['confirm' => 'delete'])->assertStatus(422);
+        $this->actingAsUser($admin)->postJson('/api/v1/admin/settings/keep-cellular-shop', ['confirm' => 'DELETE'])->assertOk()->assertJsonPath('result.shops_removed', 1);
+
+        $this->assertSame(['Cellular Shop'], Shop::pluck('name')->all());
+        $this->assertSame($count, Product::count());
+        $this->assertSame(0, Order::count());
+        $this->assertFalse(User::whereKey($other->merchant_id)->exists());
+        $this->assertTrue(User::whereKey($customer->id)->exists());
+        $this->assertTrue(User::whereKey($tech->user_id)->exists());
+        $this->assertSame(1, $own->images()->count()); // Cellular Shop photos untouched
+        $this->assertDatabaseHas('admin_activity_logs', ['action' => 'store.keep_cellular_shop']);
+    }
 }

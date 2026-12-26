@@ -19,6 +19,8 @@ The repository is set up to run on Hostinger shared/cloud hosting **without Node
 
 **Store data:** the site ships with one shop, **Cellular Shop**, stocked with phones from all major brands plus covers and screen guards for every model. To wipe all store data (keeping admin and support logins) and reload that catalogue: **Admin → Settings → Reset store data**, or over SSH `php artisan bmh:reset-store`.
 
+To delete every **other** shop and keep the Cellular Shop exactly as it is (its products and photos, plus customers, technicians and staff logins): **Admin → Settings → Keep only Cellular Shop**, or over SSH `php artisan db:seed --class=KeepOnlyCellularShopSeeder --force`.
+
 **Testing phase:** OTP `998001` signs in **any** phone number, so testers can register as customer, shop owner or technician with their own numbers.
 
 ### Before launch checklist
