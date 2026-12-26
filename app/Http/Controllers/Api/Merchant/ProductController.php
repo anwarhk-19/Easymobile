@@ -6,6 +6,7 @@ use App\Http\Requests\ProductRequest;
 use App\Models\Product;
 use App\Models\Setting;
 use App\Services\FileStore;
+use App\Services\ProductPhotoMatcher;
 use App\Services\StockService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -138,6 +139,32 @@ class ProductController extends MerchantController
         });
 
         return response()->json(['message' => "Stock confirmed for {$count} products."]);
+    }
+
+    /** Phones in the shop with the file name to use for each and whether they already have photos. */
+    public function photoChecklist(Request $request): JsonResponse
+    {
+        $items = (new ProductPhotoMatcher($this->shop($request), $this->files))->checklist();
+
+        return response()->json(['models' => $items, 'missing' => $items->where('with_photo', 0)->count()]);
+    }
+
+    /** Bulk photo upload: each file is matched to existing products by its name (model name or SKU). */
+    public function bulkPhotos(Request $request): JsonResponse
+    {
+        $request->validate([
+            'photos' => ['required', 'array', 'max:20'],
+            'photos.*' => ['image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
+            'replace' => ['nullable', 'boolean'],
+        ]);
+        $matcher = new ProductPhotoMatcher($this->shop($request), $this->files);
+        $replaced = [];
+        $results = collect($request->file('photos'))->map(fn ($f) => $matcher->attach($f, $request->boolean('replace'), $replaced));
+
+        return response()->json([
+            'matched' => $results->where('products', '>', 0)->values(),
+            'unmatched' => $results->where('products', 0)->pluck('file')->values(),
+        ]);
     }
 
     public function stockLogs(Request $request, Product $product): JsonResponse

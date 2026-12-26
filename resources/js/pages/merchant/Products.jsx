@@ -48,7 +48,7 @@ export function Products() {
 
     return (
         <div>
-            <PageHeader title="Products" actions={<><Button variant="secondary" size="sm" busy={confirmAll.busy} onClick={() => confirmAll.run()}><Icon name="check" className="h-4 w-4" />Confirm all stock</Button><Button as={Link} size="sm" to="/merchant/products/new"><Icon name="plus" className="h-4 w-4" />Add product</Button></>} />
+            <PageHeader title="Products" actions={<><Button variant="secondary" size="sm" busy={confirmAll.busy} onClick={() => confirmAll.run()}><Icon name="check" className="h-4 w-4" />Confirm all stock</Button><Button as={Link} variant="secondary" size="sm" to="/merchant/products/photos"><Icon name="upload" className="h-4 w-4" />Bulk photos</Button><Button as={Link} size="sm" to="/merchant/products/new"><Icon name="plus" className="h-4 w-4" />Add product</Button></>} />
             <Tabs className="mb-3" value={status} onChange={(s) => { setParams(s ? { status: s } : {}); setPage(1); }} tabs={[['', 'All'], ['active', 'Active'], ['inactive', 'Hidden'], ['out_of_stock', 'Out of stock'], ['stale', 'Needs stock check'], ['suspended', 'Suspended']]} />
             <Toolbar><Input type="search" placeholder="Search name or SKU" value={q} onChange={(e) => { setQ(e.target.value); setPage(1); }} /></Toolbar>
             <DataTable state={state} onPage={setPage} empty="No products found" emptyIcon="box"

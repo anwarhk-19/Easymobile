@@ -145,6 +145,22 @@ Customers, merchants and technicians sign in with an **OTP sent by SMS**. The pr
 
 Never set `OTP_EXPOSE_CODE=true` on a public site. It would let anyone sign in as anyone.
 
+## Adding product photos in bulk
+
+**From the shop portal:** go to **Products → Bulk photos**, select many photos at once and tap **Upload**. Each photo is matched by its file name:
+- `samsung-galaxy-s24.jpg` → every Galaxy S24 variant. Extra photos: `samsung-galaxy-s24-2.jpg`, `-3`…
+- A product SKU as the file name (e.g. `PH-APP-IPHONE16-128.jpg`) → that one product.
+
+The page lists every phone that still needs a photo, with the exact file name to use (tap to copy). Tick "Replace existing photos" to swap photos instead of adding.
+
+**With the seeder (over SSH):** upload the photos with hPanel → File Manager to `storage/app/phone-images/` in the site folder, then run:
+```bash
+php artisan db:seed --class=PhoneImagesSeeder --force
+```
+Matched photos move to `storage/app/phone-images/done/`, so running it again never adds duplicates. Unmatched files stay and are listed.
+
+Photos go to Cloudflare R2 when `MEDIA_DISK=r2`, otherwise to the server.
+
 ## Product photos on Cloudflare R2 (optional)
 
 By default, uploaded photos are stored on this server. To store them in a Cloudflare R2 bucket instead:

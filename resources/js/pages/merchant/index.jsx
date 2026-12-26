@@ -1,6 +1,7 @@
 import { Route, Routes } from 'react-router-dom';
 import NotFound from '../public/NotFound';
 import Dashboard from './Dashboard';
+import BulkPhotos from './BulkPhotos';
 import ShopForm from './ShopForm';
 import { ProductForm, Products } from './Products';
 import { MerchantOrderDetail, MerchantOrders } from './Orders';
@@ -13,6 +14,7 @@ export default function MerchantRoutes() {
             <Route path="shop" element={<ShopForm />} />
             <Route path="products" element={<Products />} />
             <Route path="products/new" element={<ProductForm />} />
+            <Route path="products/photos" element={<BulkPhotos />} />
             <Route path="products/:id" element={<ProductForm />} />
             <Route path="orders" element={<MerchantOrders />} />
             <Route path="orders/:id" element={<MerchantOrderDetail />} />

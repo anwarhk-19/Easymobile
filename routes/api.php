@@ -87,6 +87,8 @@ Route::prefix('v1')->group(function () {
             Route::get('products', [Merchant\ProductController::class, 'index']);
             Route::post('products', [Merchant\ProductController::class, 'store']);
             Route::post('products/confirm-stock', [Merchant\ProductController::class, 'confirmAllStock']);
+            Route::get('products/photos', [Merchant\ProductController::class, 'photoChecklist']);
+            Route::post('products/photos', [Merchant\ProductController::class, 'bulkPhotos']);
             Route::get('products/{product}', [Merchant\ProductController::class, 'show']);
             Route::post('products/{product}', [Merchant\ProductController::class, 'update']); // multipart-friendly update
             Route::delete('products/{product}', [Merchant\ProductController::class, 'destroy']);
