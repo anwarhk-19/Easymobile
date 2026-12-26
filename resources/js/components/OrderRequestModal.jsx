@@ -22,7 +22,7 @@ export default function OrderRequestModal({ open, onClose, product, shop, enquir
         shop_id: shop.id,
         items: [{ product_id: product.id, quantity: Number(values.quantity), colour: values.colour, variant: values.variant, model_note: values.model_note }],
         fulfilment: values.fulfilment, delivery_address: values.delivery_address,
-        ...(values.fulfilment === 'delivery' && loc ? { delivery_lat: loc.lat, delivery_lng: loc.lng, delivery_location_accuracy: loc.accuracy } : {}), delivery_area_id: values.delivery_area_id || undefined,
+        ...(values.fulfilment === 'delivery' && loc ? { delivery_lat: loc.lat, delivery_lng: loc.lng, delivery_location_accuracy: loc.accuracy ?? undefined } : {}), delivery_area_id: values.delivery_area_id || undefined,
         payment_method: values.payment_method || undefined, customer_note: values.customer_note,
     }), {
         onSuccess: (r) => {
