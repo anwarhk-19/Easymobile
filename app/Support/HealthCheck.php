@@ -11,6 +11,8 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Throwable;
 
 /**
@@ -72,6 +74,25 @@ final class HealthCheck
 
         foreach (['storage/logs', 'storage/framework/cache', 'storage/framework/sessions', 'storage/framework/views', 'bootstrap/cache'] as $dir) {
             $add("Folder {$dir} writable", is_dir(base_path($dir)) && is_writable(base_path($dir)), 'Run: mkdir -p storage/framework/{cache,sessions,views} storage/logs && chmod -R 775 storage bootstrap/cache');
+        }
+        if (config('filesystems.media') === 'r2') {
+            $missing = collect(['R2_ACCESS_KEY_ID' => 'key', 'R2_SECRET_ACCESS_KEY' => 'secret', 'R2_BUCKET' => 'bucket', 'R2_ENDPOINT' => 'endpoint', 'R2_PUBLIC_URL' => 'url'])
+                ->filter(fn ($k) => ! config("filesystems.disks.r2.{$k}"))->keys();
+            $add('Cloudflare R2 settings complete', $missing->isEmpty(), 'Add to .env: '.$missing->implode(', ').' — then php artisan config:cache');
+            if ($missing->isEmpty()) {
+                try {
+                    $probe = 'health-check/'.Str::random(12).'.txt';
+                    Storage::disk('r2')->put($probe, 'ok');
+                    Storage::disk('r2')->delete($probe);
+                    $add('Cloudflare R2 bucket accepts uploads', true);
+                } catch (Throwable $e) {
+                    $add('Cloudflare R2 bucket accepts uploads', false, str_contains($e->getMessage(), 'NoSuchBucket')
+                        ? 'The bucket name (R2_BUCKET) does not exist on this account.'
+                        : (str_contains($e->getMessage(), 'SignatureDoesNotMatch') || str_contains($e->getMessage(), 'InvalidAccessKeyId') || str_contains($e->getMessage(), '403')
+                            ? 'Cloudflare rejected the keys. Check R2_ACCESS_KEY_ID / R2_SECRET_ACCESS_KEY, and that the token has Object Read & Write on this bucket.'
+                            : 'Could not reach the bucket. Check R2_ENDPOINT (https://<account-id>.r2.cloudflarestorage.com).'));
+                }
+            }
         }
         $add('Uploaded images link (public/storage)', is_link(public_path('storage')) || is_dir(public_path('storage')), 'Run: php artisan storage:link');
         $add('Built frontend present', is_file(public_path('build/manifest.json')), 'Run: git pull (public/build is in the repository)');

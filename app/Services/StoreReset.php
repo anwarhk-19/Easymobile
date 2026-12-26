@@ -60,9 +60,17 @@ class StoreReset
             $removed['accounts'] = DB::table('users')->whereNotIn('role', $staff)->delete();
         });
 
-        foreach (self::FOLDERS as $disk => $folders) {
-            foreach ($folders as $folder) {
-                Storage::disk($disk)->deleteDirectory($folder);
+        $folders = self::FOLDERS;
+        if (config('filesystems.media') === 'r2') {
+            $folders['r2'] = self::FOLDERS['public']; // photos uploaded to the Cloudflare R2 bucket
+        }
+        foreach ($folders as $disk => $list) {
+            foreach ($list as $folder) {
+                try {
+                    Storage::disk($disk)->deleteDirectory($folder);
+                } catch (\Throwable $e) {
+                    report($e); // a storage hiccup must not undo the database reset
+                }
             }
         }
         foreach (['config', 'route', 'view'] as $c) {

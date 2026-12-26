@@ -143,6 +143,24 @@ Customers, merchants and technicians sign in with an **OTP sent by SMS**. The pr
 
 Never set `OTP_EXPOSE_CODE=true` on a public site. It would let anyone sign in as anyone.
 
+## Product photos on Cloudflare R2 (optional)
+
+By default, uploaded photos are stored on this server. To store them in a Cloudflare R2 bucket instead:
+
+1. In Cloudflare → **R2**, open your bucket → **Settings** → **Public access**. Turn on the **r2.dev subdomain** (or connect a custom domain) and copy that public URL.
+2. Add these lines to `.env` on the server (hPanel → File Manager can edit it). **Never commit keys to Git.**
+   ```dotenv
+   MEDIA_DISK=r2
+   R2_ACCESS_KEY_ID=your-access-key-id
+   R2_SECRET_ACCESS_KEY=your-secret-access-key
+   R2_BUCKET=your-bucket-name
+   R2_ENDPOINT=https://<account-id>.r2.cloudflarestorage.com
+   R2_PUBLIC_URL=https://pub-xxxxxxxx.r2.dev
+   ```
+3. Run `php artisan config:cache`, then open `/status`. It should show ✓ for "Cloudflare R2 bucket accepts uploads".
+
+New uploads go to R2, and photos uploaded earlier keep working. The API token needs **Object Read & Write** permission on the bucket.
+
 ## Troubleshooting
 
 **Easiest check — no SSH needed:** open **`https://YOUR-DOMAIN/status`** on your phone. This page doesn't use the API, so it works even when the API is failing. It checks the database connection, tables, base data, cache, folder permissions, the uploads link and the built frontend. Every failed check (✗) comes with the exact fix. It never shows passwords or server paths. Once the site is live, hide it by setting `STATUS_PAGE=false` in `.env` and running `php artisan config:cache`.

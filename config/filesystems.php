@@ -28,6 +28,12 @@ return [
     |
     */
 
+    /*
+     * Where public images (product photos, shop logos and photos, technician photos) are uploaded:
+     * 'public' = this server's storage/app/public, 'r2' = the Cloudflare R2 bucket configured below.
+     */
+    'media' => env('MEDIA_DISK', 'public'),
+
     'disks' => [
 
         'local' => [
@@ -44,6 +50,20 @@ return [
             'url' => rtrim(env('APP_URL', 'http://localhost'), '/').'/storage',
             'visibility' => 'public',
             'throw' => false,
+            'report' => false,
+        ],
+
+        // Cloudflare R2 (S3-compatible) for product, shop and technician photos. Set MEDIA_DISK=r2 to use it.
+        'r2' => [
+            'driver' => 's3',
+            'key' => env('R2_ACCESS_KEY_ID'),
+            'secret' => env('R2_SECRET_ACCESS_KEY'),
+            'region' => 'auto',
+            'bucket' => env('R2_BUCKET'),
+            'endpoint' => env('R2_ENDPOINT'),          // https://<account-id>.r2.cloudflarestorage.com
+            'url' => env('R2_PUBLIC_URL'),             // the bucket's public URL: https://pub-xxxx.r2.dev or a custom domain
+            'use_path_style_endpoint' => true,
+            'throw' => true,
             'report' => false,
         ],
 
