@@ -65,7 +65,7 @@ To use MySQL instead, keep the `DB_*` values from `.env.example` and create the 
 |---|---|
 | Admin | `/staff`, email `admin@bhatkalmobilehub.in`, password `ChangeMe@2026` (change it in Admin → My account) |
 | Support | `/staff`, email `support@bhatkalmobilehub.in`, password `Support@2026` |
-| Cellular Shop owner | `/login`, phone `9845000101`, OTP `998001` (testing-phase master OTP, works for any number — new numbers can sign up as customer or technician; set `OTP_TEST_CODE=off` before launch) |
+| Cellular Shop owner | `/login`, email `cellularshop@bhatkalmobilehub.in`, code `998001` (testing-phase master code, works for any email — new emails can sign up as customer, shop owner or technician; set `OTP_TEST_CODE=off` before launch). Mobile-number sign-in is off by default (Admin → Integrations → Login methods). |
 
 A pending shop (New Era Mobiles), a pending technician, an open order request, a repair waiting for quotation approval, a support ticket and some searches with no results are seeded, so every queue has something in it.
 

@@ -44,6 +44,9 @@ final class Integrations
             'mail_from_address' => ['mail.from.address', 'MAIL_FROM_ADDRESS', 'From address', false],
             'mail_from_name' => ['mail.from.name', 'MAIL_FROM_NAME', 'From name', false],
         ],
+        'login' => [
+            'phone_login' => ['otp.phone_login', 'PHONE_LOGIN_ENABLED', 'Mobile number sign-in', false],
+        ],
         'otp' => [
             'otp_test_code' => ['otp.test_code', 'OTP_TEST_CODE', 'Test OTP code', false],
             'otp_test_phones' => ['otp.test_phones', 'OTP_TEST_PHONES', 'Numbers the test OTP works for', false],
@@ -97,6 +100,7 @@ final class Integrations
                     config([$path => match ($field) {
                         'otp_test_code' => preg_match('/^\d{6}$/', $v) ? $v : null, // "off" disables the test OTP
                         'otp_test_phones' => array_values(array_filter(array_map('trim', explode(',', $v)))),
+                        'phone_login' => $v === '1',
                         default => $v,
                     }]);
                 }
@@ -136,7 +140,7 @@ final class Integrations
             foreach ($fields as $field => [$path, $env, $label, $secret]) {
                 $stored = self::stored($field);
                 $effective = config($path);
-                $effective = is_array($effective) ? implode(',', $effective) : $effective;
+                $effective = is_array($effective) ? implode(',', $effective) : (is_bool($effective) ? ($effective ? '1' : '0') : $effective);
                 $out[$section][$field] = [
                     'label' => $label,
                     'secret' => $secret,

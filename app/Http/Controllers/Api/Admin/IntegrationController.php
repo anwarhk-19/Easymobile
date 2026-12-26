@@ -9,6 +9,7 @@ use App\Support\Integrations;
 use App\Support\Phone;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Validation\Rule;
 
 /** Admin → Integrations: Twilio SMS, Cloudflare R2 photo storage and the test OTP. */
@@ -47,6 +48,9 @@ class IntegrationController extends Controller
                 'mail_password' => ['nullable', 'string', 'max:200'],
                 'mail_from_address' => ['nullable', 'email', 'max:150'],
                 'mail_from_name' => ['nullable', 'string', 'max:80'],
+            ],
+            'login' => [
+                'phone_login' => ['nullable', Rule::in(['0', '1'])],
             ],
             'otp' => [
                 'otp_test_code' => ['nullable', 'regex:/^(\d{6}|off)$/'],
@@ -97,7 +101,7 @@ class IntegrationController extends Controller
             return response()->json(['ok' => false, 'message' => 'Email sending is set to “Log only”. Choose SMTP and save first.']);
         }
         try {
-            \Illuminate\Support\Facades\Mail::raw('Test email from '.config('app.name').': email sending is working.', fn ($m) => $m->to($data['email'])->subject(config('app.name').' test email'));
+            Mail::raw('Test email from '.config('app.name').': email sending is working.', fn ($m) => $m->to($data['email'])->subject(config('app.name').' test email'));
             AuditLogger::log('integrations.test_mail', null, 'Sent a test email');
 
             return response()->json(['ok' => true, 'message' => "Test email sent to {$data['email']}. Check the inbox (and spam folder)."]);

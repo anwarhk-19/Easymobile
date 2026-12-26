@@ -166,13 +166,27 @@ export function UserDetail() {
     const { user: me } = useAuth();
     const state = useApi(`/admin/users/${id}`);
     const [dialog, setDialog] = useState(false);
-    const act = useAction((path, body) => post(`/admin/users/${id}/${path}`, body), { onSuccess: () => { setDialog(false); state.reload(); toast('Account updated'); }, onError: (e) => toast(e.message, 'error') });
+    const [email, setEmail] = useState(null); // null = not editing
+    const act = useAction((path, body) => post(`/admin/users/${id}/${path}`, body), { onSuccess: () => { setDialog(false); setEmail(null); state.reload(); toast('Account updated'); }, onError: (e) => toast(e.message, 'error') });
     return (
         <Async state={state}>
             {({ user: u, recent_orders, recent_repairs }) => (
                 <div className="space-y-4">
                     <PageHeader back="/admin/users" title={u.name} subtitle={`${label(u.role)} · joined ${date(u.created_at)}`} actions={<><StatusBadge status={u.status} />{me.role === 'admin' && u.id !== me.id && (u.status === 'active' ? <Button variant="danger" onClick={() => setDialog(true)}>Suspend</Button> : <Button busy={act.busy} onClick={() => act.run('activate')}>Reactivate</Button>)}</>} />
                     {u.suspension_reason && <Alert tone="red" title="Suspended">{u.suspension_reason}</Alert>}
+                    {me.role === 'admin' && u.role !== 'admin' && u.role !== 'support' && (
+                        <Section title="Sign-in email">
+                            {!u.email && email === null && <Alert tone="amber" icon="alert" title="No email on this account">This user signs in with an email code, so they can’t sign in until you add their email.</Alert>}
+                            {email === null ? (
+                                <div className="mt-2 flex flex-wrap items-center gap-3"><span className="text-sm text-slate-700">{u.email || '—'}</span><Button size="sm" variant="secondary" onClick={() => setEmail(u.email || '')}>{u.email ? 'Change email' : 'Add email'}</Button></div>
+                            ) : (
+                                <form className="mt-2 flex flex-wrap gap-2" onSubmit={(e) => { e.preventDefault(); act.run('email', { email }); }}>
+                                    <Input type="email" className="max-w-xs" placeholder="name@example.com" value={email} onChange={(e) => setEmail(e.target.value)} autoFocus required />
+                                    <Button size="sm" busy={act.busy}>Save</Button><Button size="sm" type="button" variant="ghost" onClick={() => setEmail(null)}>Cancel</Button>
+                                </form>
+                            )}
+                        </Section>
+                    )}
                     <Section title="Account"><DL items={[['Phone', u.phone], ['Email', u.email], ['Last login', dateTime(u.last_login_at)], ['Orders', u.orders_count], ['Repairs', u.repair_requests_count], u.shop && ['Shop', <Link key="s" className="text-brand-700" to={`/admin/shops/${u.shop.id}`}>{u.shop.name}</Link>], u.technician_profile && ['Technician profile', <Link key="t" className="text-brand-700" to={`/admin/technicians/${u.technician_profile.id}`}>{u.technician_profile.name}</Link>]]} /></Section>
                     {recent_orders.length > 0 && <Section title="Recent orders"><DataTable state={{ data: recent_orders }} columns={[{ key: 'r', label: 'Order', render: (o) => <Link className="text-brand-700" to={`/admin/orders/${o.id}`}>{o.reference}</Link> }, { key: 's', label: 'Shop', render: (o) => o.shop?.name }, { key: 't', label: 'Total', render: (o) => money(o.total_amount) }, { key: 'st', label: 'Status', render: (o) => <StatusBadge status={o.status} /> }]} /></Section>}
                     {recent_repairs.length > 0 && <Section title="Recent repairs"><DataTable state={{ data: recent_repairs }} columns={[{ key: 'r', label: 'Repair', render: (o) => <Link className="text-brand-700" to={`/admin/repairs/${o.id}`}>{o.reference}</Link> }, { key: 'st', label: 'Status', render: (o) => <StatusBadge status={o.status} /> }, { key: 'c', label: 'Created', render: (o) => date(o.created_at) }]} /></Section>}

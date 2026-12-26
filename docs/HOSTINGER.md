@@ -14,7 +14,7 @@ The repository is set up to run on Hostinger shared/cloud hosting **without Node
 |---|---|---|
 | Admin | `/staff` | `admin@bhatkalmobilehub.in` / `ChangeMe@2026` |
 | Support | `/staff` | `support@bhatkalmobilehub.in` / `Support@2026` |
-| Cellular Shop owner | `/login` | `9845000101`, OTP `998001` |
+| Cellular Shop owner | `/login` | email `cellularshop@bhatkalmobilehub.in`, code `998001` |
 | New customer / technician | `/login` | any new number, OTP `998001` (sign up) |
 
 **Store data:** the site ships with one shop, **Cellular Shop**, stocked with phones from all major brands plus covers and screen guards for every model. To wipe all store data (keeping admin and support logins) and reload that catalogue: **Admin → Settings → Reset store data**, or over SSH `php artisan bmh:reset-store`.
@@ -135,11 +135,17 @@ ln -s ../storage/app/public public/storage
    ```dotenv
    OTP_TEST_CODE=246810
    ```
-3. Sign in at `/login` with the Cellular Shop number `9845000101`, or any new number to sign up, and that code.
+3. Sign in at `/login` with the Cellular Shop email `cellularshop@bhatkalmobilehub.in`, or any new email to sign up, and that code.
 
 The test code works **only for the demo numbers**. To add your own test numbers, list them, including the demo ones you still want: `OTP_TEST_PHONES=9900000001,9845000101,98XXXXXXXX`. Every test-code login is written to the log. **Before real customers use the site, delete `OTP_TEST_CODE`** and run `php artisan config:cache`.
 
-## ⚠️ Customer login needs an SMS provider
+## Sign-in by email (default)
+
+Customers, shop owners and technicians sign in with a 6-digit code sent to their **email**. New accounts also give a mobile number (not verified) so shops can call them. Set up sending in **Admin → Integrations → Email (SMTP)**. With Hostinger email: host `smtp.hostinger.com`, port `465`, SSL, the full mailbox address as username and its password. Use **Send test email** to check it.
+
+Mobile-number sign-in is **off**. Turn it on in **Admin → Integrations → Login methods** once an SMS provider (Twilio) is set up. Accounts created with only a phone number need an email to sign in: open the user in **Admin → Users** and choose **Add email**.
+
+## ⚠️ Mobile login needs an SMS provider
 
 Customers, merchants and technicians sign in with an **OTP sent by SMS**. The project ships with a *log* SMS driver, which writes the OTP to `storage/logs/laravel.log` instead of sending it. So until a real SMS gateway (MSG91, Fast2SMS, Twilio, etc. — DLT-registered for India) is plugged in, **only the admin (email/password) can sign in on the live site**.
 

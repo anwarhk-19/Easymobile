@@ -2,16 +2,20 @@ import { Link } from 'react-router-dom';
 import { Alert, Button, Empty, PageHeader } from '../../components/ui';
 import { guestOrders, trackPath } from '../../lib/guestOrders';
 import { useAuth } from '../../lib/auth';
+import { useMeta } from '../../lib/hooks';
 import { dateTime } from '../../lib/format';
 
 /** Orders placed as a guest on this device. Signing in with the same number shows them all under My orders. */
 export default function GuestOrders() {
     const { user } = useAuth();
     const list = guestOrders();
+    const phoneLogin = !!useMeta()?.settings?.phone_login;
     return (
         <div className="mx-auto max-w-3xl space-y-4">
             <PageHeader title="Track your orders" subtitle="Orders you placed on this device without signing in." />
-            {!user && <Alert tone="blue" icon="user" title="See every order in one place">Sign in with the mobile number you ordered with and all your orders appear under My orders. <Link to="/login" className="font-semibold underline">Sign in</Link></Alert>}
+            {!user && (phoneLogin
+                ? <Alert tone="blue" icon="user" title="See every order in one place">Sign in with the mobile number you ordered with and all your orders appear under My orders. <Link to="/login" className="font-semibold underline">Sign in</Link></Alert>
+                : <Alert tone="blue" icon="bag" title="Keep your tracking links">Guest orders are saved on this device. Bookmark an order page to open it on another device.</Alert>)}
             {list.length === 0 ? (
                 <Empty icon="bag" title="No guest orders on this device" action={<Button as={Link} to="/search">Browse products</Button>}>If you ordered on another phone, open the tracking link there, or sign in with your number.</Empty>
             ) : (

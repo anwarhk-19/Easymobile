@@ -48,7 +48,7 @@ export default function OrderRequestModal({ open, onClose, product, shop, enquir
                                     <Input className="rounded-l-none" type="tel" inputMode="numeric" autoComplete="tel-national" maxLength={10} value={values.guest_phone} onChange={(ev) => set('guest_phone')(ev.target.value.replace(/\D/g, ''))} /></div>
                             </Field>
                         </div>
-                        <p className="mt-2 text-xs text-slate-500">Have an account? <Link to="/login" className="font-semibold text-brand-700">Sign in</Link> to see all your orders in one place.</p>
+                        <p className="mt-2 text-xs text-slate-500">Have an account? <Link to="/login" className="font-semibold text-brand-700">Sign in</Link> to keep all your orders in one place.</p>
                     </div>
                 )}
                 <div className="rounded-xl bg-slate-50 p-3 text-sm"><p className="font-semibold text-slate-900">{product.name}</p><p className="text-slate-600">Listed at {money(product.effective_price)} · {shop.name}</p></div>

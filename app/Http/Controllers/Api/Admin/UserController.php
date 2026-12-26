@@ -9,6 +9,7 @@ use App\Services\AuditLogger;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 
@@ -53,6 +54,20 @@ class UserController extends Controller
             $user->tokens()->delete();
             AuditLogger::log('user.suspended', $user, "Suspended {$user->role} {$user->name}", ['reason' => $data['reason']]);
         });
+
+        return response()->json(['user' => $user]);
+    }
+
+    /** Sets the email a customer, shop owner or technician signs in with (email codes). Staff change theirs in My account. */
+    public function setEmail(Request $request, User $user): JsonResponse
+    {
+        abort_if($user->isStaff(), 422, 'Staff accounts change their email in My account.');
+        $data = $request->validate(['email' => ['required', 'email', 'max:150', Rule::unique('users', 'email')->ignore($user->id)]],
+            ['email.unique' => 'Another account already uses this email.']);
+        $old = $user->email;
+        // Not verified yet: the first email-code sign-in verifies it.
+        $user->forceFill(['email' => Str::lower(trim($data['email'])), 'email_verified_at' => null])->save();
+        AuditLogger::log('user.email_changed', $user, "Changed sign-in email of {$user->name}", ['from' => $old, 'to' => $user->email]);
 
         return response()->json(['user' => $user]);
     }

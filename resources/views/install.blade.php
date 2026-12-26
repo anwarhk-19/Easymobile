@@ -55,8 +55,8 @@
             <h2>Test logins (OTP {{ $data['test_otp'] }})</h2>
             <div class="card">
                 <table>
-                    <tr><td>Cellular Shop owner</td><td><b>9845000101</b></td></tr>
-                    <tr><td>Customer / technician</td><td>any new number (sign up)</td></tr>
+                    <tr><td>Cellular Shop owner</td><td><b>cellularshop@bhatkalmobilehub.in</b></td></tr>
+                    <tr><td>Customer / technician</td><td>any new email (sign up)</td></tr>
                 </table>
                 <div class="hint">Sign in at {{ rtrim($data['app_url'], '/') }}/login. Before real customers use the site, set <code>OTP_TEST_CODE=off</code> in .env.</div>
             </div>

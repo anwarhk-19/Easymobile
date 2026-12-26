@@ -162,6 +162,7 @@ Route::prefix('v1')->group(function () {
             Route::post('users/staff', [Admin\UserController::class, 'storeStaff']);
             Route::post('users/{user}/suspend', [Admin\UserController::class, 'suspend']);
             Route::post('users/{user}/activate', [Admin\UserController::class, 'activate']);
+            Route::post('users/{user}/email', [Admin\UserController::class, 'setEmail']);
 
             Route::get('shops', [Admin\VerificationController::class, 'shops']);
             Route::get('shops/{shop}', [Admin\VerificationController::class, 'shop'])->withTrashed();

@@ -41,6 +41,7 @@ class CatalogueController extends Controller
                 'support_phone' => Setting::get('support_phone'),
                 'support_email' => Setting::get('support_email'),
                 'default_city' => Setting::get('default_city'),
+                'phone_login' => (bool) config('otp.phone_login'),
             ],
             'enums' => [
                 'availability' => Product::AVAILABILITY,

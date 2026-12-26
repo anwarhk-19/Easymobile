@@ -13,6 +13,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 use Illuminate\Validation\ValidationException;
@@ -21,46 +22,89 @@ class AuthController extends Controller
 {
     public function __construct(private OtpService $otp) {}
 
-    public function sendOtp(Request $request): JsonResponse
+    /**
+     * Resolves the login identifier: an email address, or a mobile number when mobile sign-in is enabled
+     * (Admin → Integrations → Login methods).
+     *
+     * @return array{0:string, 1:string} [identifier, 'phone'|'email']
+     */
+    private function identifier(Request $request): array
     {
-        $request->validate(['phone' => ['required', 'string', 'max:20']]);
-        $phone = Phone::normalize($request->input('phone'))
-            ?? throw ValidationException::withMessages(['phone' => 'Enter a valid 10-digit Indian mobile number.']);
+        $request->validate([
+            'phone' => ['nullable', 'string', 'max:20'],
+            'email' => [$request->filled('phone') ? 'nullable' : 'required', 'email', 'max:150'],
+        ], ['email.required' => 'Enter your email address.']);
 
-        $existing = User::withTrashed()->where('phone', $phone)->first();
-        if ($existing && $existing->isStaff()) {
-            throw ValidationException::withMessages(['phone' => 'Staff accounts must sign in with email and password.']);
+        if ($request->filled('email')) {
+            return [Str::lower(trim($request->input('email'))), 'email'];
+        }
+        if (! config('otp.phone_login')) {
+            throw ValidationException::withMessages(['phone' => 'Sign-in with a mobile number is turned off. Please use your email address.']);
         }
 
-        $result = $this->otp->send($phone, $request->ip());
+        return [Phone::normalize($request->input('phone')) ?? throw ValidationException::withMessages(['phone' => 'Enter a valid 10-digit Indian mobile number.']), 'phone'];
+    }
 
-        return response()->json(['message' => 'OTP sent to '.Phone::mask($phone), 'is_registered' => (bool) $existing] + $result);
+    public function sendOtp(Request $request): JsonResponse
+    {
+        [$id, $type] = $this->identifier($request);
+
+        $existing = User::withTrashed()->where($type, $id)->first();
+        if ($existing && $existing->isStaff()) {
+            throw ValidationException::withMessages([$type => 'Staff accounts must sign in with email and password at /staff.']);
+        }
+
+        try {
+            $result = $this->otp->send($id, $request->ip());
+        } catch (ValidationException $e) {
+            // OtpService reports problems under "phone"; show them under the field the user actually filled in.
+            throw $type === 'email' ? ValidationException::withMessages(['email' => collect($e->errors())->flatten()->first()])->status($e->status) : $e;
+        }
+        $masked = $type === 'email' ? preg_replace('/^(.).*(@.*)$/', '$1•••$2', $id) : Phone::mask($id);
+
+        return response()->json(['message' => 'Code sent to '.$masked, 'is_registered' => (bool) $existing, 'channel' => $type] + $result);
     }
 
     public function verifyOtp(Request $request): JsonResponse
     {
+        [$id, $type] = $this->identifier($request);
         $data = $request->validate([
-            'phone' => ['required', 'string', 'max:20'],
             'code' => ['required', 'digits:6'],
             'name' => ['nullable', 'string', 'max:100'],
             'role' => ['nullable', Rule::in([Role::CUSTOMER, Role::MERCHANT, Role::TECHNICIAN])],
+            'mobile' => ['nullable', 'string', 'max:20'], // contact number for new accounts created by email
             'device_name' => ['nullable', 'string', 'max:60'],
         ]);
-        $phone = Phone::normalize($data['phone']) ?? throw ValidationException::withMessages(['phone' => 'Invalid mobile number.']);
+        $isNew = ! User::where($type, $id)->exists();
 
-        // Check this before consuming the OTP so a new user can retry with their name using the same code.
-        if (empty($data['name']) && ! User::where('phone', $phone)->exists()) {
-            throw ValidationException::withMessages(['name' => 'Please tell us your name to create an account.']);
+        // Check these before consuming the code, so a new user can fix them and retry with the same code.
+        $mobile = null;
+        if ($isNew) {
+            if (empty($data['name'])) {
+                throw ValidationException::withMessages(['name' => 'Please tell us your name to create an account.']);
+            }
+            if ($type === 'email') {
+                $mobile = Phone::normalize($data['mobile'] ?? '') ?? throw ValidationException::withMessages(['mobile' => 'Enter your 10-digit mobile number so shops can contact you.']);
+                if (User::withTrashed()->where('phone', $mobile)->exists()) {
+                    // Not merged automatically: the number isn't verified, and merging would expose that account's orders.
+                    throw ValidationException::withMessages(['mobile' => 'This mobile number is already registered. Sign in with the email used for it, or contact support.']);
+                }
+            }
         }
 
-        $this->otp->verify($phone, $data['code']);
+        try {
+            $this->otp->verify($id, $data['code']);
+        } catch (ValidationException $e) {
+            throw ValidationException::withMessages(['code' => collect($e->errors())->flatten()->first()]);
+        }
 
-        $user = DB::transaction(function () use ($phone, $data) {
-            $user = User::where('phone', $phone)->first();
+        $user = DB::transaction(function () use ($id, $type, $data, $mobile) {
+            $user = User::where($type, $id)->first();
             if (! $user) {
                 $user = User::create([
                     'name' => $data['name'],
-                    'phone' => $phone,
+                    'phone' => $type === 'phone' ? $id : $mobile,
+                    'email' => $type === 'email' ? $id : null,
                     'role' => $data['role'] ?? Role::CUSTOMER,
                     'status' => User::STATUS_ACTIVE,
                 ]);
@@ -68,7 +112,8 @@ class AuthController extends Controller
                     $user->customerProfile()->create();
                 }
             }
-            $user->forceFill(['phone_verified_at' => $user->phone_verified_at ?? now(), 'last_login_at' => now()])->save();
+            $verified = $type === 'email' ? ['email_verified_at' => $user->email_verified_at ?? now()] : ['phone_verified_at' => $user->phone_verified_at ?? now()];
+            $user->forceFill($verified + ['last_login_at' => now()])->save();
 
             return $user;
         });

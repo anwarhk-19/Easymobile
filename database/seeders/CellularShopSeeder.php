@@ -27,6 +27,8 @@ class CellularShopSeeder extends Seeder
 {
     public const MERCHANT_PHONE = '9845000101';
 
+    public const MERCHANT_EMAIL = 'cellularshop@bhatkalmobilehub.in';
+
     public const SHOP = [
         'name' => 'Cellular Shop',
         'owner_name' => 'Cellular Shop Owner',
@@ -192,6 +194,10 @@ class CellularShopSeeder extends Seeder
 
         // The shop and its owner (signs in at /login with the shop phone number).
         $merchant = User::firstOrCreate(['phone' => self::MERCHANT_PHONE], ['name' => self::SHOP['owner_name'], 'role' => 'merchant', 'status' => 'active']);
+        // Sign-in is by email code: give the owner a sign-in email if they don't have one (change it in Admin → Users).
+        if (! $merchant->email && ! User::where('email', self::MERCHANT_EMAIL)->exists()) {
+            $merchant->forceFill(['email' => self::MERCHANT_EMAIL])->save();
+        }
         $merchant->merchantProfile()->firstOrCreate([], ['owner_name' => self::SHOP['owner_name']]);
         $shop = Shop::withTrashed()->where('merchant_id', $merchant->id)->first() ?? new Shop(['merchant_id' => $merchant->id, 'slug' => $this->uniqueShopSlug(self::SHOP['name'])]);
         $shop->fill([
@@ -247,7 +253,7 @@ class CellularShopSeeder extends Seeder
             ], $ids);
         }
 
-        $this->command?->info('Cellular Shop: '.Product::where('shop_id', $shop->id)->count().' products. Shop owner signs in with '.self::MERCHANT_PHONE.'.');
+        $this->command?->info('Cellular Shop: '.Product::where('shop_id', $shop->id)->count().' products. Shop owner signs in with '.self::MERCHANT_EMAIL.'.');
     }
 
     /** Creates or updates one product (matched by shop + SKU) and its compatible models. */

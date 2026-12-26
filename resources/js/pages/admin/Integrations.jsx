@@ -139,6 +139,12 @@ export default function Integrations() {
                             }}
                             testLabel="Test upload" test={() => runTest('storage')} />
 
+                        <SectionCard section="login" title="Login methods" icon="user" data={d.login} onSaved={(x) => state.setData({ integrations: x })}
+                            intro="Customers, shops and technicians always sign in with a code sent to their email. Turn on mobile number sign-in only once an SMS provider (Twilio) is set up above."
+                            fields={{
+                                phone_login: { options: [{ value: '0', label: 'Off — email sign-in only' }, { value: '1', label: 'On — email or mobile number (SMS code)' }] },
+                            }} />
+
                         <SectionCard section="otp" title="Login testing" icon="shield" data={d.otp} onSaved={(x) => state.setData({ integrations: x })}
                             intro="A fixed OTP that signs in without SMS, for testing. Turn it off (type off) before real customers use the site."
                             fields={{

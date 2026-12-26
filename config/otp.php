@@ -2,6 +2,9 @@
 
 return [
     'length' => 6,
+    // Customers, shops and technicians sign in with an email code. Mobile-number sign-in is off unless enabled
+    // here or in Admin → Integrations → Login methods (needs an SMS provider such as Twilio).
+    'phone_login' => (bool) env('PHONE_LOGIN_ENABLED', false),
     'ttl_seconds' => (int) env('OTP_TTL_SECONDS', 300),
     'max_attempts' => 5,
     'resend_cooldown_seconds' => (int) env('OTP_RESEND_COOLDOWN', 30),

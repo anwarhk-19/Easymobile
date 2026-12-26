@@ -29,6 +29,8 @@
         <env name="MAIL_MAILER" value="array"/>
         <env name="QUEUE_CONNECTION" value="sync"/>
         <env name="OTP_EXPOSE_CODE" value="true"/>
+        <!-- Most auth tests exercise mobile sign-in; EmailLoginTest checks the production default (off). -->
+        <env name="PHONE_LOGIN_ENABLED" value="true"/>
         <env name="FILESYSTEM_DISK" value="local"/>
         <env name="SESSION_DRIVER" value="array"/>
         <env name="PULSE_ENABLED" value="false"/>

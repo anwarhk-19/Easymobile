@@ -4,6 +4,8 @@ namespace Tests\Feature;
 
 use App\Mail\LoginCodeMail;
 use App\Models\User;
+use App\Support\Integrations;
+use Database\Seeders\CellularShopSeeder;
 use Illuminate\Support\Facades\Mail;
 use Tests\TestCase;
 
@@ -86,5 +88,43 @@ class EmailLoginTest extends TestCase
         $this->assertSame('smtp.hostinger.com', config('mail.mailers.smtp.host'));
         $this->assertSame('mail-secret-77', config('mail.mailers.smtp.password'));
         $this->postJson('/api/v1/admin/integrations/mail/test', ['email' => 'me@example.com'])->assertOk()->assertJsonPath('ok', true);
+    }
+
+    public function test_mobile_sign_in_is_off_by_default_and_admin_can_turn_it_on(): void
+    {
+        config(['otp.phone_login' => false]);
+        $this->postJson('/api/v1/auth/otp/send', ['phone' => '9845099988'])->assertStatus(422)->assertJsonValidationErrors('phone');
+        $this->getJson('/api/v1/meta')->assertJsonPath('settings.phone_login', false);
+
+        $this->actingAsUser($this->admin())->putJson('/api/v1/admin/integrations/login', ['phone_login' => '1'])->assertOk()
+            ->assertJsonPath('integrations.login.phone_login.value', '1');
+        $this->assertTrue(config('otp.phone_login'));
+        $this->getJson('/api/v1/meta')->assertJsonPath('settings.phone_login', true);
+
+        $this->putJson('/api/v1/admin/integrations/login', ['phone_login' => '0'])->assertOk();
+        Integrations::apply();
+        $this->assertFalse(config('otp.phone_login'));
+    }
+
+    public function test_admin_adds_a_sign_in_email_to_an_existing_phone_only_account(): void
+    {
+        $owner = User::factory()->create(['phone' => '9845000101', 'email' => null, 'role' => 'merchant']);
+        User::factory()->create(['email' => 'taken@example.com']);
+        $this->actingAsUser($this->admin())->postJson("/api/v1/admin/users/{$owner->id}/email", ['email' => 'taken@example.com'])->assertStatus(422)->assertJsonValidationErrors('email');
+        $this->postJson("/api/v1/admin/users/{$owner->id}/email", ['email' => 'Owner@Example.com'])->assertOk()->assertJsonPath('user.email', 'owner@example.com');
+        $this->assertDatabaseHas('admin_activity_logs', ['action' => 'user.email_changed']);
+        $this->postJson("/api/v1/admin/users/{$this->admin()->id}/email", ['email' => 'x@example.com'])->assertStatus(422);
+        $this->actingAsUser(User::factory()->staff('support')->create())->postJson("/api/v1/admin/users/{$owner->id}/email", ['email' => 'y@example.com'])->assertForbidden();
+
+        // The owner can now sign in by email and lands in the same account.
+        $this->app['auth']->forgetGuards();
+        $this->postJson('/api/v1/auth/otp/send', ['email' => 'owner@example.com'])->assertOk()->assertJsonPath('is_registered', true);
+        $this->postJson('/api/v1/auth/otp/verify', ['email' => 'owner@example.com', 'code' => $this->sentCode('owner@example.com')])->assertOk()->assertJsonPath('user.id', $owner->id);
+    }
+
+    public function test_cellular_shop_owner_gets_a_sign_in_email_from_the_seeder(): void
+    {
+        $this->seed(CellularShopSeeder::class);
+        $this->assertSame(CellularShopSeeder::MERCHANT_EMAIL, User::where('phone', '9845000101')->value('email'));
     }
 }

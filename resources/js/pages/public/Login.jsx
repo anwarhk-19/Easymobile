@@ -5,7 +5,7 @@ import OtpInput from '../../components/OtpInput';
 import { Alert, Button, Field, Input } from '../../components/ui';
 import { post } from '../../lib/api';
 import { homeFor, useAuth } from '../../lib/auth';
-import { useAction } from '../../lib/hooks';
+import { useAction, useMeta } from '../../lib/hooks';
 
 const ROLES = [
     ['customer', 'smartphone', 'Customer', 'Buy & repair'],
@@ -46,8 +46,10 @@ export function Login() {
     const [phone, setPhone] = useState('');
     const [email, setEmail] = useState('');
     const [mobile, setMobile] = useState(''); // contact number for new accounts created by email
-    const [channel, setChannel] = useState('email'); // 'email' | 'phone'
-    const idPayload = () => (channel === 'email' ? { email: email.trim() } : { phone });
+    const [channel, setChannel] = useState('email'); // 'email' | 'phone' (mobile only when the admin enables it)
+    const phoneLogin = !!useMeta()?.settings?.phone_login;
+    const viaEmail = channel === 'email' || !phoneLogin;
+    const idPayload = () => (viaEmail ? { email: email.trim() } : { phone });
     const [code, setCode] = useState('');
     const [name, setName] = useState('');
     const [role, setRole] = useState(['customer', 'merchant', 'technician'].includes(params.get('role')) ? params.get('role') : 'customer');
@@ -63,7 +65,7 @@ export function Login() {
     useEffect(() => { if (step === 'profile') nameRef.current?.focus(); }, [step]);
 
     const send = useAction(() => post('/auth/otp/send', idPayload()), { onSuccess: (r) => { setInfo(r); setCode(''); setStep('code'); setWait(RESEND_SECONDS); } });
-    const verify = useAction((c = code) => post('/auth/otp/verify', { ...idPayload(), code: c, name: name || undefined, role: info?.is_registered ? undefined : role, mobile: channel === 'email' && !info?.is_registered ? mobile : undefined }), {
+    const verify = useAction((c = code) => post('/auth/otp/verify', { ...idPayload(), code: c, name: name || undefined, role: info?.is_registered ? undefined : role, mobile: viaEmail && !info?.is_registered ? mobile : undefined }), {
         onSuccess: (r) => { login(r.token, r.user); const next = params.get('next'); navigate(next && r.user.role === 'customer' ? next : homeFor(r.user.role), { replace: true }); },
         onError: (e) => { if (e.errors?.code) { setCode(''); setStep('code'); } },
     });
@@ -77,13 +79,13 @@ export function Login() {
         return (
             <AuthShell step={1} total={isNew === false ? 2 : 3} title="Welcome" subtitle="Sign in or create an account. We’ll send you a 6-digit code.">
                 <form className="space-y-5" onSubmit={(e) => { e.preventDefault(); send.run(); }}>
-                    <div className="grid grid-cols-2 gap-1 rounded-xl bg-slate-100 p-1" role="tablist" aria-label="Sign in with">
+                    {phoneLogin && <div className="grid grid-cols-2 gap-1 rounded-xl bg-slate-100 p-1" role="tablist" aria-label="Sign in with">
                         {[['email', 'Email'], ['phone', 'Mobile']].map(([v, t]) => (
                             <button key={v} type="button" role="tab" aria-selected={channel === v} onClick={() => setChannel(v)}
                                 className={`rounded-lg py-2 text-sm font-semibold transition ${channel === v ? 'bg-white text-brand-700 shadow-sm' : 'text-slate-500'}`}>{t}</button>
                         ))}
-                    </div>
-                    {channel === 'email' ? (
+                    </div>}
+                    {viaEmail ? (
                         <Field label="Email address" error={send.errors.email}>
                             <Input type="email" inputMode="email" autoComplete="email" autoCapitalize="none" className="py-3 text-[17px]" placeholder="you@example.com" value={email} onChange={(e) => setEmail(e.target.value)} autoFocus required />
                         </Field>
@@ -96,7 +98,7 @@ export function Login() {
                         </div>
                     </Field>
                     )}
-                    <Button className="w-full" size="lg" busy={send.busy} disabled={channel === 'email' ? !/^\S+@\S+\.\S+$/.test(email.trim()) : phone.length !== 10}>Continue<Icon name="chevron" className="h-4 w-4" /></Button>
+                    <Button className="w-full" size="lg" busy={send.busy} disabled={viaEmail ? !/^\S+@\S+\.\S+$/.test(email.trim()) : phone.length !== 10}>Continue<Icon name="chevron" className="h-4 w-4" /></Button>
                     <p className="text-center text-xs text-slate-500">New here? You’ll choose whether you’re a customer, shop owner or technician next.</p>
                 </form>
                 <p className="mt-6 border-t border-slate-100 pt-4 text-center text-xs text-slate-500">By continuing you agree to the platform terms. Staff? <Link to="/staff" className="font-semibold text-brand-700">Sign in here</Link></p>
@@ -106,7 +108,7 @@ export function Login() {
 
     if (step === 'code') {
         return (
-            <AuthShell step={2} total={isNew ? 3 : 2} title="Enter the code" subtitle={<>Sent to <b className="text-white">{channel === 'email' ? email.trim() : pretty(phone)}</b> · <button type="button" className="font-semibold text-white underline underline-offset-2" onClick={() => setStep('phone')}>Edit</button></>} onBack={() => setStep('phone')}>
+            <AuthShell step={2} total={isNew ? 3 : 2} title="Enter the code" subtitle={<>Sent to <b className="text-white">{viaEmail ? email.trim() : pretty(phone)}</b> · <button type="button" className="font-semibold text-white underline underline-offset-2" onClick={() => setStep('phone')}>Edit</button></>} onBack={() => setStep('phone')}>
                 <div className="space-y-5">
                     {info?.test_mode && <Alert tone="amber" icon="shield" title="Testing mode">No SMS is sent. Enter the test code from your administrator.</Alert>}
                     {info?.debug_code && <Alert tone="blue" icon="message" title="Development mode">Your code is <b className="font-mono">{info.debug_code}</b>.</Alert>}
@@ -127,7 +129,7 @@ export function Login() {
         <AuthShell step={3} total={3} title="Create your account" subtitle="Just two quick details." onBack={() => setStep('code')}>
             <form className="space-y-5" onSubmit={(e) => { e.preventDefault(); verify.run(); }}>
                 <Field label="Your name" error={verify.errors.name}><Input ref={nameRef} autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Full name" required /></Field>
-                {channel === 'email' && (
+                {viaEmail && (
                     <Field label="Mobile number" error={verify.errors.mobile} hint="Shops use it to call or WhatsApp you about orders.">
                         <div className="flex"><span className="inline-flex items-center rounded-l-xl border border-r-0 border-slate-300 bg-slate-50 px-3 text-slate-600">+91</span>
                             <Input className="rounded-l-none" type="tel" inputMode="numeric" autoComplete="tel-national" maxLength={10} value={mobile} onChange={(e) => setMobile(e.target.value.replace(/\D/g, ''))} required /></div>
@@ -145,7 +147,7 @@ export function Login() {
                     ))}</div>
                 </fieldset>
                 {verify.errors.code && <Alert tone="red">{verify.errors.code[0]}</Alert>}
-                <Button className="w-full" size="lg" busy={verify.busy} disabled={!name.trim() || (channel === 'email' && mobile.length !== 10)}>Create account</Button>
+                <Button className="w-full" size="lg" busy={verify.busy} disabled={!name.trim() || (viaEmail && mobile.length !== 10)}>Create account</Button>
             </form>
         </AuthShell>
     );

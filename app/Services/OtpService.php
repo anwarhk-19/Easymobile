@@ -2,10 +2,12 @@
 
 namespace App\Services;
 
+use App\Mail\LoginCodeMail;
 use App\Models\OtpCode;
 use App\Services\Sms\SmsSender;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Validation\ValidationException;
 
@@ -66,7 +68,7 @@ class OtpService
 
         try {
             if ($isEmail) {
-                \Illuminate\Support\Facades\Mail::to($phone)->send(new \App\Mail\LoginCodeMail($code, intdiv($cfg['ttl_seconds'], 60)));
+                Mail::to($phone)->send(new LoginCodeMail($code, intdiv($cfg['ttl_seconds'], 60)));
             } else {
                 $this->sms->send($phone, "{$code} is your Bhatkal Mobile Hub verification code. It expires in ".intdiv($cfg['ttl_seconds'], 60).' minutes. Do not share it with anyone.');
             }
