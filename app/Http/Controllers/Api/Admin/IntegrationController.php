@@ -38,6 +38,16 @@ class IntegrationController extends Controller
                 'r2_endpoint' => ['nullable', 'url:https', 'max:200', 'not_regex:/\.r2\.cloudflarestorage\.com\/./'],
                 'r2_public_url' => ['nullable', 'url:https', 'max:200'],
             ],
+            'mail' => [
+                'mail_mailer' => ['nullable', Rule::in(['log', 'smtp'])],
+                'mail_host' => ['nullable', 'string', 'max:150', 'regex:/^[A-Za-z0-9.-]+$/'],
+                'mail_port' => ['nullable', 'integer', 'between:1,65535'],
+                'mail_scheme' => ['nullable', Rule::in(['smtps', 'smtp'])],
+                'mail_username' => ['nullable', 'string', 'max:150'],
+                'mail_password' => ['nullable', 'string', 'max:200'],
+                'mail_from_address' => ['nullable', 'email', 'max:150'],
+                'mail_from_name' => ['nullable', 'string', 'max:80'],
+            ],
             'otp' => [
                 'otp_test_code' => ['nullable', 'regex:/^(\d{6}|off)$/'],
                 'otp_test_phones' => ['nullable', 'string', 'max:2000', 'regex:/^(\*|[6-9]\d{9}(\s*,\s*[6-9]\d{9})*)$/'],
@@ -75,8 +85,31 @@ class IntegrationController extends Controller
         return match ($section) {
             'sms' => $this->testSms($request, $sms),
             'storage' => response()->json(Integrations::checkR2()),
+            'mail' => $this->testMail($request),
             default => abort(404),
         };
+    }
+
+    private function testMail(Request $request): JsonResponse
+    {
+        $data = $request->validate(['email' => ['required', 'email', 'max:150']]);
+        if (in_array(config('mail.default'), ['log', 'array'], true)) {
+            return response()->json(['ok' => false, 'message' => 'Email sending is set to “Log only”. Choose SMTP and save first.']);
+        }
+        try {
+            \Illuminate\Support\Facades\Mail::raw('Test email from '.config('app.name').': email sending is working.', fn ($m) => $m->to($data['email'])->subject(config('app.name').' test email'));
+            AuditLogger::log('integrations.test_mail', null, 'Sent a test email');
+
+            return response()->json(['ok' => true, 'message' => "Test email sent to {$data['email']}. Check the inbox (and spam folder)."]);
+        } catch (\Throwable $e) {
+            $m = $e->getMessage();
+
+            return response()->json(['ok' => false, 'message' => match (true) {
+                str_contains($m, '535') || str_contains($m, 'uthentication') => 'The SMTP username or password was rejected.',
+                str_contains($m, 'Connection could not be established') || str_contains($m, 'timed out') => 'Could not connect to the SMTP server. Check the host and port (Hostinger: smtp.hostinger.com, port 465, SSL).',
+                default => 'The email could not be sent. Check the SMTP settings.',
+            }]);
+        }
     }
 
     private function testSms(Request $request, SmsSender $sms): JsonResponse

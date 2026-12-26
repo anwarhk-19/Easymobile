@@ -34,6 +34,16 @@ final class Integrations
             'r2_endpoint' => ['filesystems.disks.r2.endpoint', 'R2_ENDPOINT', 'S3 endpoint', false],
             'r2_public_url' => ['filesystems.disks.r2.url', 'R2_PUBLIC_URL', 'Public URL', false],
         ],
+        'mail' => [
+            'mail_mailer' => ['mail.default', 'MAIL_MAILER', 'Email sending', false],
+            'mail_host' => ['mail.mailers.smtp.host', 'MAIL_HOST', 'SMTP host', false],
+            'mail_port' => ['mail.mailers.smtp.port', 'MAIL_PORT', 'SMTP port', false],
+            'mail_scheme' => ['mail.mailers.smtp.scheme', 'MAIL_SCHEME', 'Encryption', false],
+            'mail_username' => ['mail.mailers.smtp.username', 'MAIL_USERNAME', 'SMTP username (email address)', false],
+            'mail_password' => ['mail.mailers.smtp.password', 'MAIL_PASSWORD', 'SMTP password', true],
+            'mail_from_address' => ['mail.from.address', 'MAIL_FROM_ADDRESS', 'From address', false],
+            'mail_from_name' => ['mail.from.name', 'MAIL_FROM_NAME', 'From name', false],
+        ],
         'otp' => [
             'otp_test_code' => ['otp.test_code', 'OTP_TEST_CODE', 'Test OTP code', false],
             'otp_test_phones' => ['otp.test_phones', 'OTP_TEST_PHONES', 'Numbers the test OTP works for', false],

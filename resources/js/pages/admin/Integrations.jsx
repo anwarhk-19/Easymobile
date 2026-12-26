@@ -63,6 +63,20 @@ function SectionCard({ section, title, icon, intro, fields, data, onSaved, child
     );
 }
 
+function MailTest({ setResult, run }) {
+    const [email, setEmail] = useState('');
+    return (
+        <div className="rounded-xl bg-slate-50 p-3">
+            <p className="mb-2 text-sm font-semibold text-slate-700">Send a test email</p>
+            <div className="flex gap-2">
+                <Input type="email" placeholder="you@example.com" value={email} onChange={(e) => setEmail(e.target.value)} />
+                <Button type="button" variant="secondary" disabled={!email.includes('@')} onClick={async () => setResult(await run('mail', { email }))}>Send</Button>
+            </div>
+            <p className="mt-1 text-xs text-slate-500">Save first.</p>
+        </div>
+    );
+}
+
 export default function Integrations() {
     const state = useApi('/admin/integrations');
     const [phone, setPhone] = useState('');
@@ -96,6 +110,21 @@ export default function Integrations() {
                                     <p className="mt-1 text-xs text-slate-500">Save first. Sends one SMS (Twilio charges apply). Indian numbers need India enabled in Twilio’s Geo permissions and DLT registration.</p>
                                 </div>
                             )}
+                        </SectionCard>
+
+                        <SectionCard section="mail" title="Email (SMTP)" icon="message" data={d.mail} onSaved={(x) => state.setData({ integrations: x })}
+                            intro="Sends sign-in codes by email. With Hostinger email: host smtp.hostinger.com, port 465, SSL, and the full email address and its password."
+                            fields={{
+                                mail_mailer: { options: [{ value: 'log', label: 'Log only (no email sent — testing)' }, { value: 'smtp', label: 'SMTP' }] },
+                                mail_host: { placeholder: 'smtp.hostinger.com' },
+                                mail_port: { placeholder: '465' },
+                                mail_scheme: { options: [{ value: 'smtps', label: 'SSL (port 465)' }, { value: 'smtp', label: 'STARTTLS / none (port 587 or 25)' }] },
+                                mail_username: { placeholder: 'noreply@yourdomain.com' },
+                                mail_password: { placeholder: 'Email account password' },
+                                mail_from_address: { placeholder: 'noreply@yourdomain.com', hint: 'Usually the same as the username.' },
+                                mail_from_name: { placeholder: 'Bhatkal Mobile Hub' },
+                            }}>
+                            {({ setResult }) => <MailTest setResult={setResult} run={runTest} />}
                         </SectionCard>
 
                         <SectionCard section="storage" title="Photo storage (Cloudflare R2)" icon="upload" data={d.storage} onSaved={(x) => state.setData({ integrations: x })}
