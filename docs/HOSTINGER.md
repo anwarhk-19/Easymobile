@@ -145,6 +145,15 @@ Customers, merchants and technicians sign in with an **OTP sent by SMS**. The pr
 
 Never set `OTP_EXPOSE_CODE=true` on a public site. It would let anyone sign in as anyone.
 
+## Integrations (Twilio SMS, Cloudflare R2, test OTP) — no SSH needed
+
+Super admin → **Integrations** sets these from the browser:
+- **SMS (Twilio):** provider (Log only / Twilio), Account SID, Auth token, Messaging Service SID or From number. Use **Check connection** and **Send a test SMS** to confirm.
+- **Photo storage (Cloudflare R2):** this server or R2, plus the keys, bucket, endpoint and public URL. **Test upload** confirms it works.
+- **Login testing:** the test OTP (6 digits, or `off`) and the numbers it works for.
+
+Saved values override `.env`. Secret keys are stored encrypted and never shown again. "Remove saved value" switches a field back to the `.env` value. Once Twilio is connected, real OTP SMS are always sent; turn the test OTP off before launch.
+
 ## Adding product photos in bulk
 
 **From the shop portal:** go to **Products → Bulk photos**, select many photos at once and tap **Upload**. Each photo is matched by its file name:

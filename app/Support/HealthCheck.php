@@ -75,6 +75,10 @@ final class HealthCheck
         foreach (['storage/logs', 'storage/framework/cache', 'storage/framework/sessions', 'storage/framework/views', 'bootstrap/cache'] as $dir) {
             $add("Folder {$dir} writable", is_dir(base_path($dir)) && is_writable(base_path($dir)), 'Run: mkdir -p storage/framework/{cache,sessions,views} storage/logs && chmod -R 775 storage bootstrap/cache');
         }
+        if (config('services.sms.driver') === 'twilio') {
+            $tw = Integrations::checkTwilio();
+            $add('Twilio SMS connected', $tw['ok'], $tw['message'].' Fix it in Admin → Integrations.');
+        }
         if (config('filesystems.media') === 'r2') {
             $missing = collect(['R2_ACCESS_KEY_ID' => 'key', 'R2_SECRET_ACCESS_KEY' => 'secret', 'R2_BUCKET' => 'bucket', 'R2_ENDPOINT' => 'endpoint', 'R2_PUBLIC_URL' => 'url'])
                 ->filter(fn ($k) => ! config("filesystems.disks.r2.{$k}"))->keys();

@@ -6,6 +6,7 @@ import { Commissions, Refunds, Reviews, Settlements } from './Finance';
 import { ActivityLogs, Catalogue, Reports, SearchInsights, Settings, Templates } from './System';
 import SystemLogs from './SystemLogs';
 import Account from './Account';
+import Integrations from './Integrations';
 
 export default function AdminRoutes() {
     return (
@@ -36,6 +37,7 @@ export default function AdminRoutes() {
             <Route path="settings" element={<Settings />} />
             <Route path="system-logs" element={<SystemLogs />} />
             <Route path="account" element={<Account />} />
+            <Route path="integrations" element={<Integrations />} />
             <Route path="*" element={<NotFound />} />
         </Routes>
     );

@@ -18,7 +18,11 @@ class Notifier
         $user->notify(new PlatformNotification($title, $this->renderer->render($templateKey, 'in_app', $vars), $link));
 
         if ($sms && $user->phone && isset(TemplateRenderer::DEFAULTS['sms'][$templateKey])) {
-            $this->sms->send($user->phone, $this->renderer->render($templateKey, 'sms', $vars));
+            try {
+                $this->sms->send($user->phone, $this->renderer->render($templateKey, 'sms', $vars));
+            } catch (\Throwable $e) {
+                report($e); // an SMS problem must never stop an order or repair update
+            }
         }
     }
 

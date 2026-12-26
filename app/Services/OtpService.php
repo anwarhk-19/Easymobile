@@ -21,7 +21,9 @@ class OtpService
         $ipKey = 'otp-send:ip:'.$ip;
 
         // Test numbers with a test OTP configured: no SMS and no per-number limit (the per-IP limit still applies).
-        if (self::testLoginEnabled() && self::isTestPhone($phone)) {
+        // Testing mode with no SMS gateway: no SMS for test numbers (they use the test code). With a real gateway
+        // (e.g. Twilio) codes are always sent; the test code is still accepted until OTP_TEST_CODE=off.
+        if (self::testLoginEnabled() && self::isTestPhone($phone) && config('services.sms.driver', 'log') === 'log') {
             if (RateLimiter::tooManyAttempts($ipKey, $cfg['max_sends_per_ip'])) {
                 throw ValidationException::withMessages(['phone' => 'Too many OTP requests. Try again later.'])->status(429);
             }
@@ -60,7 +62,14 @@ class OtpService
             'ip' => $ip,
         ]);
 
-        $this->sms->send($phone, "{$code} is your Bhatkal Mobile Hub verification code. It expires in ".intdiv($cfg['ttl_seconds'], 60).' minutes. Do not share it with anyone.');
+        try {
+            $this->sms->send($phone, "{$code} is your Bhatkal Mobile Hub verification code. It expires in ".intdiv($cfg['ttl_seconds'], 60).' minutes. Do not share it with anyone.');
+        } catch (\Throwable $e) {
+            report($e);
+            OtpCode::where('phone', $phone)->whereNull('consumed_at')->update(['consumed_at' => now()]);
+            RateLimiter::clear($phoneKey); // a failed send shouldn't count against the customer
+            throw ValidationException::withMessages(['phone' => 'We couldn’t send the OTP SMS right now. '.($e instanceof \RuntimeException ? $e->getMessage() : 'Please try again in a minute.')]);
+        }
 
         $result = ['expires_in' => $cfg['ttl_seconds']];
         if ($cfg['expose_code']) {

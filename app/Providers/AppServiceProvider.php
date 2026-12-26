@@ -22,6 +22,8 @@ use App\Models\TechnicianProfile;
 use App\Models\User;
 use App\Services\Sms\LogSmsSender;
 use App\Services\Sms\SmsSender;
+use App\Services\Sms\TwilioSmsSender;
+use App\Support\Integrations;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Http\Request;
@@ -34,13 +36,16 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->bind(SmsSender::class, fn () => match (config('services.sms.driver')) {
-            // Add real gateway drivers here (e.g. 'msg91' => new Msg91SmsSender(...)).
+            'twilio' => new TwilioSmsSender(config('services.sms.twilio')),
             default => new LogSmsSender,
         });
     }
 
     public function boot(): void
     {
+        // Admin → Integrations settings (Twilio, Cloudflare R2, test OTP) override .env when set.
+        Integrations::apply();
+
         // Behind Hostinger's HTTPS (and any CDN) make generated URLs and asset links use https.
         if (str_starts_with((string) config('app.url'), 'https://')) {
             URL::forceScheme('https');

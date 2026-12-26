@@ -203,6 +203,9 @@ Route::prefix('v1')->group(function () {
             Route::get('reports', [Admin\SystemController::class, 'reports']);
             Route::get('settings', [Admin\SystemController::class, 'settings']);
             Route::put('settings', [Admin\SystemController::class, 'updateSettings']);
+            Route::get('integrations', [Admin\IntegrationController::class, 'show']);
+            Route::put('integrations/{section}', [Admin\IntegrationController::class, 'update']);
+            Route::post('integrations/{section}/test', [Admin\IntegrationController::class, 'test'])->middleware('throttle:10,1');
             Route::post('settings/keep-cellular-shop', [Admin\SystemController::class, 'keepCellularShop'])->middleware('throttle:3,10');
             Route::post('settings/reset-store', [Admin\SystemController::class, 'resetStore'])->middleware('throttle:3,10');
             Route::get('activity-logs', [Admin\SystemController::class, 'activityLogs']);
