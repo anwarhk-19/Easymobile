@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useParams, useSearchParams } from 'react-router-dom';
 import Icon from '../../components/icons';
 import { Alert, Async, Button, ConfirmDialog, DL, Empty, Field, Modal, PageHeader, Pagination, Section, StarInput, StatusBadge, Tabs, Textarea, Timeline, WhatsAppButton } from '../../components/ui';
 import { post } from '../../lib/api';
@@ -79,18 +79,22 @@ function ReviewModal({ order, onClose, onDone }) {
     );
 }
 
-export function OrderDetail() {
-    const { id } = useParams();
+/** Order page for signed-in customers (/orders/:id) and for guests via their private link (/track/:reference?t=token). */
+export function OrderDetail({ guest = false }) {
+    const { id, reference } = useParams();
+    const [search] = useSearchParams();
+    const token = search.get('t') || '';
     const toast = useToast();
-    const state = useApi(`/orders/${id}`);
+    const base = guest ? `/guest/orders/${reference}` : `/orders/${id}`;
+    const state = useApi(base, guest ? { token } : null);
     const [dialog, setDialog] = useState(null);
-    const act = useAction((path, body) => post(`/orders/${id}/${path}`, body), { onSuccess: () => { setDialog(null); state.reload(); toast('Order updated'); }, onError: (e) => toast(e.message, 'error') });
+    const act = useAction((path, body = {}) => post(`${base}/${path}`, guest ? { ...body, token } : body), { onSuccess: () => { setDialog(null); state.reload(); toast('Order updated'); }, onError: (e) => toast(e.message, 'error') });
 
     return (
         <Async state={state}>
             {({ order: o, can_review, whatsapp_link }) => (
                 <div className="mx-auto max-w-3xl space-y-4">
-                    <PageHeader back="/orders" title={`Order ${o.reference}`} subtitle={`${o.shop.name} · placed ${dateTime(o.created_at)}`} actions={<StatusBadge status={o.status} />} />
+                    <PageHeader back={guest ? '/track' : '/orders'} title={`Order ${o.reference}`} subtitle={`${o.shop.name} · placed ${dateTime(o.created_at)}`} actions={<StatusBadge status={o.status} />} />
                     <Progress status={o.status} />
 
                     {o.status === 'requested' && <Alert tone="amber" icon="clock" title="Waiting for the shop">{o.shop.name} will check availability and send you the final price. This is not yet a confirmed order.</Alert>}
@@ -103,7 +107,7 @@ export function OrderDetail() {
                     {o.status === 'handed_over' && (
                         <Alert tone="green" icon="check" title={o.fulfilment === 'delivery' ? 'Marked as delivered' : 'Marked as collected'}>
                             Please confirm you received the right product in good condition.
-                            <div className="mt-3 flex flex-wrap gap-2"><Button size="sm" onClick={() => setDialog('receipt')}>Yes, I received it</Button><Button as={Link} size="sm" variant="secondary" to={`/support/new?order=${o.id}`}>Report a problem</Button></div>
+                            <div className="mt-3 flex flex-wrap gap-2"><Button size="sm" onClick={() => setDialog('receipt')}>Yes, I received it</Button>{guest ? <WhatsAppButton href={whatsapp_link} size="sm">Report a problem</WhatsAppButton> : <Button as={Link} size="sm" variant="secondary" to={`/support/new?order=${o.id}`}>Report a problem</Button>}</div>
                         </Alert>
                     )}
                     {can_review && <Alert tone="green" icon="star" title="How was your experience?">Your review helps other customers in Bhatkal.<div className="mt-3"><Button size="sm" onClick={() => setDialog('review')}>Write a review</Button></div></Alert>}

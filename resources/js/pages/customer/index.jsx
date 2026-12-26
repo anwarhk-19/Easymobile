@@ -5,10 +5,14 @@ import { Account, Notifications } from './Account';
 import { Enquiries, OrderDetail, Orders } from './Orders';
 import { MyRepairs, NewRepair, RepairDetail } from './Repairs';
 import { NewTicket, TicketDetail, Tickets } from './Support';
+import GuestOrders from './GuestOrders';
 
 export default function CustomerRoutes() {
     return (
         <Routes>
+            {/* Guest checkout tracking: no sign-in needed (access is by the private link). */}
+            <Route path="track" element={<GuestOrders />} />
+            <Route path="track/:reference" element={<OrderDetail guest />} />
             <Route element={<RequireAuth />}>
                 <Route path="notifications" element={<Notifications />} />
                 <Route path="support" element={<Tickets />} />

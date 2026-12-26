@@ -70,6 +70,7 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('api', fn (Request $r) => Limit::perMinute(120)->by($r->user()?->id ?: $r->ip()));
         RateLimiter::for('otp', fn (Request $r) => [Limit::perMinute(5)->by($r->ip()), Limit::perMinute(3)->by((string) $r->input('phone'))]);
         RateLimiter::for('otp-verify', fn (Request $r) => [Limit::perMinute(10)->by($r->ip()), Limit::perMinute(6)->by('v'.(string) $r->input('phone'))]);
+        RateLimiter::for('guest-orders', fn (Request $r) => [Limit::perMinute(5)->by($r->ip()), Limit::perHour(15)->by('g'.preg_replace('/\D/', '', (string) $r->input('phone')))]);
         RateLimiter::for('login', fn (Request $r) => Limit::perMinute(5)->by(strtolower((string) $r->input('email')).'|'.$r->ip()));
         RateLimiter::for('writes', fn (Request $r) => Limit::perMinute(30)->by($r->user()?->id ?: $r->ip()));
     }

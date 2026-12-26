@@ -25,6 +25,15 @@ Route::prefix('v1')->group(function () {
     Route::get('technicians', [CatalogueController::class, 'technicians']);
     Route::get('technicians/{slug}', [CatalogueController::class, 'technician']);
 
+    /* ---------------- Guest checkout (no account; mobile number required) ---------------- */
+    Route::post('guest/orders', [\App\Http\Controllers\Api\GuestOrderController::class, 'store'])->middleware('throttle:guest-orders');
+    Route::middleware('throttle:60,1')->group(function () {
+        Route::get('guest/orders/{reference}', [\App\Http\Controllers\Api\GuestOrderController::class, 'show']);
+        Route::post('guest/orders/{reference}/accept', [\App\Http\Controllers\Api\GuestOrderController::class, 'accept']);
+        Route::post('guest/orders/{reference}/cancel', [\App\Http\Controllers\Api\GuestOrderController::class, 'cancel']);
+        Route::post('guest/orders/{reference}/confirm-receipt', [\App\Http\Controllers\Api\GuestOrderController::class, 'confirmReceipt']);
+    });
+
     /* ---------------- Authentication ---------------- */
     Route::prefix('auth')->group(function () {
         Route::post('otp/send', [AuthController::class, 'sendOtp'])->middleware('throttle:otp');

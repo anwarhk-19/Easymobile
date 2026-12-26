@@ -46,7 +46,9 @@ export default function ProductDetail() {
     const toast = useToast();
     const [img, setImg] = useState(0);
     const [modal, setModal] = useState(null);
-    const requireCustomer = (m) => (!user ? navigate(`/login?next=/products/${slug}`) : user.role !== 'customer' ? toast('Sign in with a customer account to place orders.', 'error') : setModal(m));
+    // Orders work as a guest (name + mobile number); enquiries need an account.
+    const requireCustomer = (m) => (!user ? (m === 'order' ? setModal(m) : navigate(`/login?next=/products/${slug}`))
+        : user.role !== 'customer' ? toast('Sign in with a customer account to place orders.', 'error') : setModal(m));
 
     return (
         <Async state={state}>

@@ -34,13 +34,15 @@ class Order extends Model
 
     protected $guarded = ['id'];
 
+    protected $hidden = ['guest_token_hash'];
+
     protected function casts(): array
     {
         $money = array_fill_keys(['product_amount', 'delivery_fee', 'total_amount', 'commission_rate', 'commission_amount',
             'adjustment_amount', 'refund_amount', 'merchant_payable'], 'decimal:2');
         $dates = array_fill_keys(['quoted_at', 'accepted_at', 'confirmed_at', 'ready_at', 'handed_over_at', 'completed_at', 'cancelled_at'], 'datetime');
 
-        return $money + $dates;
+        return $money + $dates + ['is_guest' => 'boolean'];
     }
 
     public function customer(): BelongsTo
