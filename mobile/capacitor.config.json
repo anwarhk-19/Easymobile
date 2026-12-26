@@ -1,0 +1,29 @@
+{
+  "appId": "com.devpulsetech.bhatkalmobilehub",
+  "appName": "Bhatkal Mobile Hub",
+  "webDir": "www",
+  "server": {
+    "url": "https://easymobile.devpulsetech.com",
+    "cleartext": false,
+    "androidScheme": "https",
+    "errorPath": "offline.html"
+  },
+  "android": {
+    "backgroundColor": "#121212",
+    "allowMixedContent": false
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 1200,
+      "launchAutoHide": true,
+      "backgroundColor": "#121212",
+      "showSpinner": false,
+      "androidScaleType": "CENTER_INSIDE"
+    },
+    "StatusBar": {
+      "style": "DARK",
+      "backgroundColor": "#121212",
+      "overlaysWebView": false
+    }
+  }
+}

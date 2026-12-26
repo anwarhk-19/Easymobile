@@ -36,6 +36,16 @@ class Order extends Model
 
     protected $hidden = ['guest_token_hash'];
 
+    protected $appends = ['delivery_map_url'];
+
+    /** Google Maps link for the customer's delivery pin (opens the Maps app on phones). */
+    public function getDeliveryMapUrlAttribute(): ?string
+    {
+        return $this->delivery_lat !== null && $this->delivery_lng !== null
+            ? 'https://www.google.com/maps/search/?api=1&query='.((float) $this->delivery_lat).','.((float) $this->delivery_lng)
+            : null;
+    }
+
     protected function casts(): array
     {
         $money = array_fill_keys(['product_amount', 'delivery_fee', 'total_amount', 'commission_rate', 'commission_amount',

@@ -26,6 +26,10 @@ class StoreOrderRequest extends FormRequest
             'fulfilment' => ['required', Rule::in(['pickup', 'delivery'])],
             'delivery_address' => ['required_if:fulfilment,delivery', 'nullable', 'string', 'max:500'],
             'delivery_area_id' => ['required_if:fulfilment,delivery', 'nullable', 'integer', 'exists:areas,id'],
+            // Optional GPS pin from "Use my current location" (both or neither).
+            'delivery_lat' => ['nullable', 'numeric', 'between:-90,90', 'required_with:delivery_lng'],
+            'delivery_lng' => ['nullable', 'numeric', 'between:-180,180', 'required_with:delivery_lat'],
+            'delivery_location_accuracy' => ['nullable', 'integer', 'min:0', 'max:100000'],
             'payment_method' => ['nullable', Rule::in(['cod', 'pickup_payment', 'upi'])],
             'customer_note' => ['nullable', 'string', 'max:1000'],
         ];

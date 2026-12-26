@@ -75,12 +75,14 @@
 @keyframes pop { 0% { transform: scale(0.9); } 60% { transform: scale(1.06); } 100% { transform: scale(1); } }
 
 @layer components {
-    /* Content that just loaded, and route changes: a short, small rise. */
-    .anim-enter { animation: fade-up 260ms var(--ease-out) both; }
-    .anim-fade { animation: fade-in 200ms ease both; }
+    /* Content that just loaded, and route changes: a short, small rise.
+       Fill mode is `backwards`, never `both`: a transform left on a wrapper would trap fixed-position
+       children (dialogs, sheets) inside it. */
+    .anim-enter { animation: fade-up 260ms var(--ease-out) backwards; }
+    .anim-fade { animation: fade-in 200ms ease backwards; }
 
     /* Cascading lists (cards, categories). Short gaps; capped so long lists don't wait. */
-    .stagger > * { animation: fade-up 320ms var(--ease-out) both; }
+    .stagger > * { animation: fade-up 320ms var(--ease-out) backwards; }
     .stagger > *:nth-child(2) { animation-delay: 40ms; }
     .stagger > *:nth-child(3) { animation-delay: 80ms; }
     .stagger > *:nth-child(4) { animation-delay: 120ms; }
@@ -137,7 +139,8 @@
 
 /* Reduced motion: keep fades that help comprehension, drop movement. */
 @media (prefers-reduced-motion: reduce) {
-    .anim-enter, .stagger > *, .modal-panel, .modal-overlay[data-closing] .modal-panel { animation: fade-in 150ms ease both !important; }
+    .anim-enter, .stagger > * { animation: fade-in 150ms ease backwards !important; }
+    .modal-panel, .modal-overlay[data-closing] .modal-panel { animation: fade-in 150ms ease both !important; }
     .pressable:active:not(:disabled), .lift:hover, .group:hover .zoom-on-hover { transform: none !important; }
     .pulse-ring, .skeleton::after { animation: none !important; }
     .toast, .toast[data-leaving] { transform: none !important; }

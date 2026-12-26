@@ -131,7 +131,7 @@ export function OrderDetail({ guest = false }) {
 
                     <div className="grid gap-4 sm:grid-cols-2">
                         <Section title="Fulfilment & payment">
-                            <DL items={[['Method', o.fulfilment === 'delivery' ? 'Delivery' : 'Pickup from shop'], o.fulfilment === 'delivery' && ['Address', `${o.delivery_address}${o.delivery_area ? ', ' + o.delivery_area.name : ''}`],
+                            <DL items={[['Method', o.fulfilment === 'delivery' ? 'Delivery' : 'Pickup from shop'], o.fulfilment === 'delivery' && ['Address', `${o.delivery_address}${o.delivery_area ? ', ' + o.delivery_area.name : ''}`], o.delivery_map_url && ['Location', <a key="m" className="inline-flex items-center gap-1 font-semibold text-brand-700" href={o.delivery_map_url} target="_blank" rel="noreferrer">Open in Maps{o.delivery_location_accuracy ? ` (±${o.delivery_location_accuracy} m)` : ''} ↗</a>],
                                 ['Payment', label(o.payment_method)], ['Payment status', <StatusBadge key="p" status={o.payment_status} />], o.merchant_note && ['Shop note', o.merchant_note], o.cancel_reason && ['Cancellation reason', o.cancel_reason]]} />
                         </Section>
                         <Section title="Shop">

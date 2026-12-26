@@ -54,6 +54,9 @@ class OrderService
                 'fulfilment' => $fulfilment,
                 'delivery_address' => $fulfilment === 'delivery' ? ($data['delivery_address'] ?? null) : null,
                 'delivery_area_id' => $fulfilment === 'delivery' ? ($data['delivery_area_id'] ?? null) : null,
+                'delivery_lat' => $fulfilment === 'delivery' ? ($data['delivery_lat'] ?? null) : null,
+                'delivery_lng' => $fulfilment === 'delivery' ? ($data['delivery_lng'] ?? null) : null,
+                'delivery_location_accuracy' => $fulfilment === 'delivery' && isset($data['delivery_lat']) ? ($data['delivery_location_accuracy'] ?? null) : null,
                 'customer_note' => $data['customer_note'] ?? null,
                 'payment_method' => $data['payment_method'] ?? ($fulfilment === 'pickup' ? 'pickup_payment' : 'cod'),
             ]);

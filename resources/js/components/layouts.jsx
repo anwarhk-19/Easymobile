@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, NavLink, Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import Icon from './icons';
+import SearchBar from './SearchBar';
 import { Badge, Loading } from './ui';
 import { homeFor, useAuth } from '../lib/auth';
 import { useMeta } from '../lib/hooks';
@@ -38,6 +39,21 @@ export function PublicLayout() {
     const meta = useMeta();
     const loc = useLocation();
     useEffect(() => { window.scrollTo(0, 0); }, [loc.pathname]);
+    // After scrolling past the top of the page, a compact search bar slides in under the header
+    // (not on pages that already have their own search box at the top).
+    const [scrolled, setScrolled] = useState(false);
+    useEffect(() => {
+        let ticking = false;
+        const onScroll = () => {
+            if (ticking) return;
+            ticking = true;
+            requestAnimationFrame(() => { setScrolled(window.scrollY > 280); ticking = false; });
+        };
+        onScroll();
+        window.addEventListener('scroll', onScroll, { passive: true });
+        return () => window.removeEventListener('scroll', onScroll);
+    }, []);
+    const showSearch = scrolled && !['/search', '/login', '/track'].includes(loc.pathname);
     const nav = [['/', 'home', 'Home'], ['/search', 'search', 'Search'], ['/repairs', 'wrench', 'Repairs'],
         ...(user?.role === 'customer' ? [['/orders', 'bag', 'Orders']] : !user && guestOrders().length ? [['/track', 'bag', 'Orders']] : []),
         [user ? (user.role === 'customer' ? '/account' : homeFor(user.role)) : '/login', 'user', user ? (user.role === 'customer' ? 'Account' : 'My portal') : 'Sign in']];
@@ -45,6 +61,10 @@ export function PublicLayout() {
     return (
         <div className="min-h-screen pb-20 md:pb-0">
             <header className="sticky top-0 z-30 border-b border-slate-200/70 bg-white/90 backdrop-blur">
+                <div {...(!showSearch && { inert: '', 'aria-hidden': true })}
+                    className={`absolute inset-x-0 top-full border-b border-slate-200/70 bg-white/95 shadow-[0_8px_16px_-12px_rgb(15_23_42/0.25)] backdrop-blur transition-[transform,opacity] duration-200 [transition-timing-function:var(--ease-out)] ${showSearch ? 'translate-y-0 opacity-100' : 'pointer-events-none -translate-y-2 opacity-0'}`}>
+                    <div className="mx-auto max-w-3xl px-4 py-2"><SearchBar key={loc.pathname} compact /></div>
+                </div>
                 <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4">
                     <Logo />
                     <nav className="hidden items-center gap-1 text-sm font-semibold text-slate-600 md:flex">

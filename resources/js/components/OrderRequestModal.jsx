@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Alert, Button, Field, Input, Modal, Select, Textarea } from './ui';
 import { post } from '../lib/api';
@@ -6,19 +7,22 @@ import { useToast } from '../lib/toast';
 import { money } from '../lib/format';
 import { useAuth } from '../lib/auth';
 import { rememberGuestOrder, trackPath } from '../lib/guestOrders';
+import LocationPicker from './LocationPicker';
 
 export default function OrderRequestModal({ open, onClose, product, shop, enquiryId }) {
     const meta = useMeta();
     const toast = useToast();
     const navigate = useNavigate();
     const { user } = useAuth();
+    const [loc, setLoc] = useState(null); // { lat, lng, accuracy } from "Use my current location"
     const guest = !user;
     const { values, field, set } = useForm({ guest_name: '', guest_phone: '', quantity: 1, colour: '', variant: '', model_note: '', fulfilment: shop.pickup_available ? 'pickup' : 'delivery', delivery_address: '', delivery_area_id: '', payment_method: '', customer_note: '' });
     const submit = useAction(() => post(guest ? '/guest/orders' : '/orders', {
         ...(guest ? { name: values.guest_name, phone: values.guest_phone } : { enquiry_id: enquiryId }),
         shop_id: shop.id,
         items: [{ product_id: product.id, quantity: Number(values.quantity), colour: values.colour, variant: values.variant, model_note: values.model_note }],
-        fulfilment: values.fulfilment, delivery_address: values.delivery_address, delivery_area_id: values.delivery_area_id || undefined,
+        fulfilment: values.fulfilment, delivery_address: values.delivery_address,
+        ...(values.fulfilment === 'delivery' && loc ? { delivery_lat: loc.lat, delivery_lng: loc.lng, delivery_location_accuracy: loc.accuracy } : {}), delivery_area_id: values.delivery_area_id || undefined,
         payment_method: values.payment_method || undefined, customer_note: values.customer_note,
     }), {
         onSuccess: (r) => {
@@ -67,7 +71,8 @@ export default function OrderRequestModal({ open, onClose, product, shop, enquir
                 {values.fulfilment === 'delivery' && (
                     <>
                         <Field label="Delivery area" required error={e.delivery_area_id}><Select placeholder="Select area" options={(meta?.areas || []).map((a) => ({ value: a.id, label: a.name }))} {...field('delivery_area_id')} /></Field>
-                        <Field label="Delivery address" required error={e.delivery_address}><Textarea rows={2} {...field('delivery_address')} /></Field>
+                        <LocationPicker value={loc} onChange={setLoc} address={values.delivery_address} onAddress={(a) => set('delivery_address')(a)} />
+                        <Field label="Delivery address" required error={e.delivery_address} hint={loc ? 'Check it and add your house / flat number and a landmark.' : undefined}><Textarea rows={2} placeholder="House / flat, street, landmark" {...field('delivery_address')} /></Field>
                     </>
                 )}
                 <Field label="Preferred payment" hint="Pay at the shop or on delivery. UPI references are recorded by the shop."><Select placeholder="Decide later" {...field('payment_method')} options={[{ value: 'cod', label: 'Cash on delivery' }, { value: 'pickup_payment', label: 'Pay at shop pickup' }, { value: 'upi', label: 'UPI' }]} /></Field>
