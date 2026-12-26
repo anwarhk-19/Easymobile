@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { inApp } from '../../lib/platform';
+import { BASE } from '../../lib/api';
 import Icon from '../../components/icons';
 import SearchBar from '../../components/SearchBar';
 import { ProductCard, ShopCard, TechnicianCard } from '../../components/cards';
@@ -72,6 +74,13 @@ export default function Home() {
                                     </Link>
                                 ))}
                             </div>
+                        )}
+                        {!inApp() && (
+                            <Link to="/app" className="pressable surface-night gold-hairline group mt-3 flex items-center gap-4 rounded-2xl p-4 text-white">
+                                <img src={`${BASE}/icons/icon-192.png`} alt="" className="h-12 w-12 shrink-0 rounded-xl" />
+                                <span className="min-w-0 flex-1"><b className="block">Get the Android app</b><span className="text-sm text-white/60">Faster browsing and order tracking from your home screen.</span></span>
+                                <Icon name="download" className="h-5 w-5 shrink-0 text-brand-300 transition-transform duration-200 group-hover:translate-y-0.5" />
+                            </Link>
                         )}
                         {d.popular_accessories.length > 0 && <Row title="Popular accessories" to="/search?availability=available"><div className="stagger grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">{d.popular_accessories.map((p) => <ProductCard key={p.id} product={p} />)}</div></Row>}
                         {d.featured_shops.length > 0 && <Row title="Featured shops" to="/shops"><div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{d.featured_shops.map((s) => <ShopCard key={s.id} shop={s} />)}</div></Row>}

@@ -15,6 +15,9 @@ Route::prefix('v1')->group(function () {
 
     /* ---------------- Public catalogue & discovery ---------------- */
     Route::get('meta', [CatalogueController::class, 'meta']);
+    // Android app download (public).
+    Route::get('app/android', [\App\Http\Controllers\Api\AppReleaseController::class, 'latest']);
+    Route::get('app/android/download', [\App\Http\Controllers\Api\AppReleaseController::class, 'download'])->middleware('throttle:20,1');
     Route::get('phone-models', [CatalogueController::class, 'phoneModels']);
     Route::get('home', [CatalogueController::class, 'home']);
     Route::get('search', [CatalogueController::class, 'search']);
@@ -204,6 +207,9 @@ Route::prefix('v1')->group(function () {
             Route::get('reports', [Admin\SystemController::class, 'reports']);
             Route::get('settings', [Admin\SystemController::class, 'settings']);
             Route::put('settings', [Admin\SystemController::class, 'updateSettings']);
+            Route::get('app-release', [\App\Http\Controllers\Api\AppReleaseController::class, 'show']);
+            Route::post('app-release', [\App\Http\Controllers\Api\AppReleaseController::class, 'store']);
+            Route::delete('app-release', [\App\Http\Controllers\Api\AppReleaseController::class, 'destroy']);
             Route::get('integrations', [Admin\IntegrationController::class, 'show']);
             Route::put('integrations/{section}', [Admin\IntegrationController::class, 'update']);
             Route::post('integrations/{section}/test', [Admin\IntegrationController::class, 'test'])->middleware('throttle:10,1');

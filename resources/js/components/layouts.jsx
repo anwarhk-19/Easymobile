@@ -87,7 +87,7 @@ export function PublicLayout() {
                 <div className="mx-auto grid max-w-6xl gap-6 px-4 py-8 text-sm text-slate-600 md:grid-cols-4">
                     <div className="md:col-span-2"><Logo /><p className="mt-3 max-w-sm">The local marketplace for mobile phones, accessories and repairs in {meta?.settings?.default_city || 'Bhatkal'}. Compare shops, check stock and book trusted technicians.</p></div>
                     <div className="space-y-2"><p className="font-semibold text-slate-900">For business</p><Link to="/login?role=merchant" className="block hover:text-brand-700">List your mobile shop</Link><Link to="/login?role=technician" className="block hover:text-brand-700">Join as a technician</Link><Link to="/staff" className="block hover:text-brand-700">Staff sign in</Link></div>
-                    <div className="space-y-2"><p className="font-semibold text-slate-900">Help</p><Link to="/track" className="block hover:text-brand-700">Track an order</Link><Link to="/support" className="block hover:text-brand-700">Support & complaints</Link>{meta?.settings?.support_email && <a className="block hover:text-brand-700" href={`mailto:${meta.settings.support_email}`}>{meta.settings.support_email}</a>}</div>
+                    <div className="space-y-2"><p className="font-semibold text-slate-900">Help</p><Link to="/app" className="block font-semibold text-brand-700 hover:text-brand-800">Get the Android app</Link><Link to="/track" className="block hover:text-brand-700">Track an order</Link><Link to="/support" className="block hover:text-brand-700">Support & complaints</Link>{meta?.settings?.support_email && <a className="block hover:text-brand-700" href={`mailto:${meta.settings.support_email}`}>{meta.settings.support_email}</a>}</div>
                 </div>
             </footer>
             <nav className="fixed inset-x-0 bottom-0 z-30 flex border-t border-slate-200 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden [&>a]:flex-1" aria-label="Main">
@@ -121,7 +121,7 @@ const PORTALS = {
         tabs: ['', 'tickets', 'orders', 'shops'],
         nav: [['', 'chart', 'Dashboard'], ['shops', 'store', 'Shops'], ['technicians', 'wrench', 'Technicians'], ['users', 'user', 'Users'], ['products', 'box', 'Listings'], ['orders', 'bag', 'Orders'], ['repairs', 'tool', 'Repairs'],
             ['tickets', 'ticket', 'Complaints'], ['reviews', 'star', 'Reviews'], ['refunds', 'refresh', 'Refunds'], ['settlements', 'rupee', 'Settlements'], ['commissions', 'rupee', 'Commission'],
-            ['catalogue', 'list', 'Catalogue'], ['templates', 'message', 'Templates'], ['reports', 'chart', 'Reports'], ['searches', 'search', 'Search insights'], ['logs', 'shield', 'Audit log'], ['system-logs', 'file', 'System logs'], ['integrations', 'plug', 'Integrations'], ['settings', 'settings', 'Settings'], ['account', 'user', 'My account']],
+            ['catalogue', 'list', 'Catalogue'], ['templates', 'message', 'Templates'], ['reports', 'chart', 'Reports'], ['searches', 'search', 'Search insights'], ['logs', 'shield', 'Audit log'], ['system-logs', 'file', 'System logs'], ['integrations', 'plug', 'Integrations'], ['android-app', 'android', 'Android app'], ['settings', 'settings', 'Settings'], ['account', 'user', 'My account']],
         support: ['', 'tickets', 'orders', 'repairs', 'users', 'account'],
     },
 };

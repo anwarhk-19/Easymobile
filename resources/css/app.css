@@ -72,6 +72,7 @@
 @keyframes sheet-down { to { transform: translateY(100%); } }
 @keyframes shimmer { to { transform: translateX(100%); } }
 @keyframes ring-pulse { 0% { box-shadow: 0 0 0 0 rgb(196 154 53 / 0.5); } 100% { box-shadow: 0 0 0 10px rgb(196 154 53 / 0); } }
+@keyframes float { 0%, 100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-8px) rotate(1deg); } }
 @keyframes pop { 0% { transform: scale(0.9); } 60% { transform: scale(1.06); } 100% { transform: scale(1); } }
 
 @layer components {

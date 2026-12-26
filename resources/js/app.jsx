@@ -16,6 +16,7 @@ import { Login, StaffLogin } from './pages/public/Login';
 import NotFound from './pages/public/NotFound';
 
 const Customer = lazy(() => import('./pages/customer'));
+const AppDownload = lazy(() => import('./pages/public/AppDownload'));
 const Merchant = lazy(() => import('./pages/merchant'));
 const Technician = lazy(() => import('./pages/technician'));
 const Admin = lazy(() => import('./pages/admin'));
@@ -32,6 +33,7 @@ function App() {
                     <Route path="shops/:slug" element={<ShopDetail />} />
                     <Route path="repairs" element={<RepairsHome />} />
                     <Route path="technicians/:slug" element={<TechnicianDetail />} />
+                    <Route path="app" element={<AppDownload />} />
                     <Route path="login" element={<Login />} />
                     <Route path="staff" element={<StaffLogin />} />
                     <Route path="*" element={<Customer />} />

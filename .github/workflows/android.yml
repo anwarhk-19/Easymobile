@@ -1,0 +1,75 @@
+name: Android APK
+
+# Builds the Android app (mobile/) on every push to master that touches it, or on demand
+# (Actions → Android APK → Run workflow). Download the APK from the run's "Artifacts", then
+# publish it in the website's Admin → Android app.
+on:
+  push:
+    branches: [master]
+    paths: ['mobile/**', '.github/workflows/android.yml']
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version name (e.g. 1.0.1)'
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+
+      - name: Install and sync
+        run: |
+          npm ci
+          npx cap sync android
+
+      - name: Build APK
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          VERSION_INPUT: ${{ github.event.inputs.version }}
+        run: |
+          VERSION_NAME="${VERSION_INPUT:-1.0.${GITHUB_RUN_NUMBER}}"
+          cd android
+          chmod +x gradlew
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            # Signed release build (same key every time, so updates install over the old app).
+            echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.keystore"
+            export ANDROID_KEYSTORE_PATH="$RUNNER_TEMP/release.keystore"
+            ./gradlew assembleRelease -PversionCode="$GITHUB_RUN_NUMBER" -PversionName="$VERSION_NAME"
+            cp app/build/outputs/apk/release/app-release.apk "$GITHUB_WORKSPACE/bhatkal-mobile-hub-$VERSION_NAME.apk"
+          else
+            # No signing key configured yet: debug-signed build (installs fine for testing).
+            ./gradlew assembleDebug -PversionCode="$GITHUB_RUN_NUMBER" -PversionName="$VERSION_NAME"
+            cp app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/bhatkal-mobile-hub-$VERSION_NAME-debug.apk"
+          fi
+          echo "Built version $VERSION_NAME (build $GITHUB_RUN_NUMBER)" >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bhatkal-mobile-hub-apk
+          path: bhatkal-mobile-hub-*.apk
+          if-no-files-found: error
+          retention-days: 30

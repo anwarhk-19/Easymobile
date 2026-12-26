@@ -160,6 +160,17 @@ Super admin → **Integrations** sets these from the browser:
 
 Saved values override `.env`. Secret keys are stored encrypted and never shown again. "Remove saved value" switches a field back to the `.env` value. Once Twilio is connected, real OTP SMS are always sent; turn the test OTP off before launch.
 
+## Android app
+
+The `mobile/` folder is an Android app that opens the website. GitHub builds the APK for you:
+
+1. GitHub → **Actions → Android APK → Run workflow**. It also runs on every push to `master` that changes `mobile/`.
+2. Open the finished run and download **bhatkal-mobile-hub-apk** under *Artifacts*. It's a zip containing the `.apk`.
+3. Website → **Admin → Android app** → upload the `.apk` with its version and notes.
+4. Customers download it from **`/app`**. The home page and footer link there. Apps can also check for updates with `GET /api/v1/app/android`.
+
+Builds are debug-signed until you add a signing key (see `mobile/README.md`); that's fine for testing. If an upload fails with "bigger than the server allows", raise `upload_max_filesize` and `post_max_size` in hPanel → Advanced → PHP Configuration.
+
 ## Adding product photos in bulk
 
 **From the shop portal:** go to **Products → Bulk photos**, select many photos at once and tap **Upload**. Each photo is matched by its file name:

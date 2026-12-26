@@ -1,34 +1,41 @@
 {
-  "_Other-xBNN4ZGT.js": {
-    "file": "assets/Other-xBNN4ZGT.js",
+  "_Other-hOUkXcJq.js": {
+    "file": "assets/Other-hOUkXcJq.js",
     "name": "Other",
     "imports": [
+      "_hooks-B2nYlAl8.js",
       "resources/js/app.jsx"
     ]
   },
-  "_Repairs-D52sr81M.js": {
-    "file": "assets/Repairs-D52sr81M.js",
+  "_Repairs-yFDX2Msq.js": {
+    "file": "assets/Repairs-yFDX2Msq.js",
     "name": "Repairs",
     "imports": [
+      "_hooks-B2nYlAl8.js",
       "resources/js/app.jsx"
     ]
   },
-  "_Support-jvptKyEK.js": {
-    "file": "assets/Support-jvptKyEK.js",
+  "_Support-sulNtEcq.js": {
+    "file": "assets/Support-sulNtEcq.js",
     "name": "Support",
     "imports": [
+      "_hooks-B2nYlAl8.js",
       "resources/js/app.jsx"
     ]
   },
-  "_portal-uaXnJ3vP.js": {
-    "file": "assets/portal-uaXnJ3vP.js",
+  "_hooks-B2nYlAl8.js": {
+    "file": "assets/hooks-B2nYlAl8.js",
+    "name": "hooks"
+  },
+  "_portal-DBotlM0c.js": {
+    "file": "assets/portal-DBotlM0c.js",
     "name": "portal",
     "imports": [
-      "resources/js/app.jsx"
+      "_hooks-B2nYlAl8.js"
     ]
   },
   "resources/css/app.css": {
-    "file": "assets/app-BmeY5jjy.css",
+    "file": "assets/app-tmUE9Uug.css",
     "name": "app",
     "names": [
       "app.css"
@@ -37,64 +44,82 @@
     "isEntry": true
   },
   "resources/js/app.jsx": {
-    "file": "assets/app-D-bzINMg.js",
+    "file": "assets/app-CeoNr_Ti.js",
     "name": "app",
     "src": "resources/js/app.jsx",
     "isEntry": true,
+    "imports": [
+      "_hooks-B2nYlAl8.js"
+    ],
     "dynamicImports": [
       "resources/js/pages/customer/index.jsx",
+      "resources/js/pages/public/AppDownload.jsx",
       "resources/js/pages/merchant/index.jsx",
       "resources/js/pages/technician/index.jsx",
       "resources/js/pages/admin/index.jsx"
     ],
     "css": [
-      "assets/app-BmeY5jjy.css"
+      "assets/app-tmUE9Uug.css"
     ]
   },
   "resources/js/pages/admin/index.jsx": {
-    "file": "assets/admin-BU98J7jg.js",
+    "file": "assets/admin-tNK84g2Y.js",
     "name": "admin",
     "src": "resources/js/pages/admin/index.jsx",
     "isDynamicEntry": true,
     "imports": [
+      "_hooks-B2nYlAl8.js",
       "resources/js/app.jsx",
-      "_Other-xBNN4ZGT.js",
-      "_Support-jvptKyEK.js",
-      "_Repairs-D52sr81M.js"
+      "_Other-hOUkXcJq.js",
+      "_Support-sulNtEcq.js",
+      "_Repairs-yFDX2Msq.js"
     ]
   },
   "resources/js/pages/customer/index.jsx": {
-    "file": "assets/customer-bis0jYhH.js",
+    "file": "assets/customer-DM5eVppY.js",
     "name": "customer",
     "src": "resources/js/pages/customer/index.jsx",
     "isDynamicEntry": true,
     "imports": [
+      "_hooks-B2nYlAl8.js",
       "resources/js/app.jsx",
-      "_Repairs-D52sr81M.js",
-      "_Support-jvptKyEK.js"
+      "_Repairs-yFDX2Msq.js",
+      "_Support-sulNtEcq.js"
     ]
   },
   "resources/js/pages/merchant/index.jsx": {
-    "file": "assets/merchant-CsRsGcgv.js",
+    "file": "assets/merchant-Ct284C_t.js",
     "name": "merchant",
     "src": "resources/js/pages/merchant/index.jsx",
     "isDynamicEntry": true,
     "imports": [
+      "_hooks-B2nYlAl8.js",
       "resources/js/app.jsx",
-      "_portal-uaXnJ3vP.js",
-      "_Other-xBNN4ZGT.js"
+      "_portal-DBotlM0c.js",
+      "_Other-hOUkXcJq.js"
+    ]
+  },
+  "resources/js/pages/public/AppDownload.jsx": {
+    "file": "assets/AppDownload-B1IAgRo2.js",
+    "name": "AppDownload",
+    "src": "resources/js/pages/public/AppDownload.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_hooks-B2nYlAl8.js",
+      "resources/js/app.jsx"
     ]
   },
   "resources/js/pages/technician/index.jsx": {
-    "file": "assets/technician-B7m9yjuG.js",
+    "file": "assets/technician-Bbv7fYMh.js",
     "name": "technician",
     "src": "resources/js/pages/technician/index.jsx",
     "isDynamicEntry": true,
     "imports": [
+      "_hooks-B2nYlAl8.js",
+      "_Other-hOUkXcJq.js",
+      "_portal-DBotlM0c.js",
       "resources/js/app.jsx",
-      "_Other-xBNN4ZGT.js",
-      "_portal-uaXnJ3vP.js",
-      "_Repairs-D52sr81M.js"
+      "_Repairs-yFDX2Msq.js"
     ]
   }
 }
