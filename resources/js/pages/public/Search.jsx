@@ -67,7 +67,7 @@ export default function Search() {
 
             <div className="mt-5 grid gap-6 lg:grid-cols-[260px_1fr]">
                 {tab === 'products' && (
-                    <aside className={`${showFilters ? 'block' : 'hidden'} card h-fit p-4 lg:block`}>
+                    <aside className={`${showFilters ? 'block' : 'hidden'} card h-fit p-4 lg:sticky lg:top-20 lg:block lg:max-h-[calc(100vh-6rem)] lg:overflow-y-auto lg:overscroll-contain`}>
                         <div className="mb-3 flex items-center justify-between"><p className="font-bold text-slate-900">Filters</p>{activeFilters > 0 && <button className="text-sm font-semibold text-brand-700" onClick={() => setParams(q ? { q } : {})}>Clear all</button>}</div>
                         <ProductFilters params={params} set={set} meta={meta} />
                     </aside>
