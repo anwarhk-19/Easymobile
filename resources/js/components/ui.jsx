@@ -204,16 +204,27 @@ export function ConfirmDialog({ open, onClose, onConfirm, title, message, confir
     );
 }
 
-export function Pagination({ meta, onPage }) {
-    if (!meta || meta.last_page <= 1) return null;
+/**
+ * Infinite scroll for a usePaged() list: loads the next page as the bottom comes within ~1 screen.
+ * Shows a small spinner while loading, a retry on failure, and a quiet "all N shown" at the end.
+ */
+export function LoadMore({ state, noun = 'results' }) {
+    const ref = useRef(null);
+    const { hasMore, loadMore, loadingMore, moreError, data } = state;
+    useEffect(() => {
+        if (!hasMore || moreError || !ref.current) return undefined;
+        const io = new IntersectionObserver((entries) => entries[0].isIntersecting && loadMore(), { rootMargin: '0px 0px 900px 0px' });
+        io.observe(ref.current);
+        return () => io.disconnect();
+    }, [hasMore, moreError, loadMore]);
+    if (!data || Array.isArray(data)) return null;
     return (
-        <nav className="mt-6 flex items-center justify-between gap-3 text-sm" aria-label="Pagination">
-            <span className="text-slate-500">Page {meta.current_page} of {meta.last_page} · {meta.total} results</span>
-            <div className="flex gap-2">
-                <Button variant="secondary" size="sm" disabled={meta.current_page <= 1} onClick={() => onPage(meta.current_page - 1)}>Previous</Button>
-                <Button variant="secondary" size="sm" disabled={meta.current_page >= meta.last_page} onClick={() => onPage(meta.current_page + 1)}>Next</Button>
-            </div>
-        </nav>
+        <div ref={ref} className="flex min-h-14 items-center justify-center py-4 text-sm text-slate-500" aria-live="polite">
+            {loadingMore && <span className="anim-fade inline-flex items-center gap-2"><Spinner className="h-4 w-4 text-brand-600" />Loading more…</span>}
+            {moreError && !loadingMore && <span className="anim-fade inline-flex items-center gap-2">Couldn’t load more.<Button size="sm" variant="secondary" onClick={loadMore}>Retry</Button></span>}
+            {!hasMore && !loadingMore && data.last_page > 1 && <span className="anim-fade text-xs text-slate-400">All {data.total} {noun} shown</span>}
+            {hasMore && !loadingMore && !moreError && <span className="sr-only">Scroll for more</span>}
+        </div>
     );
 }
 

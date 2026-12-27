@@ -4,7 +4,7 @@ import DataTable, { Toolbar } from '../../components/DataTable';
 import { Alert, Async, Badge, Button, Checkbox, ConfirmDialog, Field, Input, Modal, PageHeader, Section, Select, Stat, StatusBadge, Tabs, Textarea } from '../../components/ui';
 import { DateRange, defaultRange } from '../merchant/Other';
 import { del, post, put } from '../../lib/api';
-import { useAction, useApi, useDebounced, useMeta } from '../../lib/hooks';
+import { useAction, useApi, useDebounced, useMeta, usePaged } from '../../lib/hooks';
 import { useToast } from '../../lib/toast';
 import { dateTime, label, minutes, money } from '../../lib/format';
 
@@ -23,10 +23,9 @@ export function Catalogue() {
     const [q, setQ] = useState('');
     const [brand, setBrand] = useState('');
     const dq = useDebounced(q);
-    const [page, setPage] = useState(1);
     const [edit, setEdit] = useState(null);
     const [remove, setRemove] = useState(null);
-    const state = useApi(`/admin/taxonomy/${type}`, { q: dq, page, brand_id: type === 'phone-models' ? brand : '' });
+    const state = usePaged(`/admin/taxonomy/${type}`, { q: dq, brand_id: type === 'phone-models' ? brand : '' });
     const cfg = TAXONOMY[type];
     const save = useAction(() => (edit.id ? put(`/admin/taxonomy/${type}/${edit.id}`, edit) : post(`/admin/taxonomy/${type}`, edit)), { onSuccess: () => { toast('Saved'); setEdit(null); state.reload(); }, onError: (e) => toast(e.message, 'error') });
     const destroy = useAction(() => del(`/admin/taxonomy/${type}/${remove.id}`), { onSuccess: () => { toast('Deleted'); setRemove(null); state.reload(); }, onError: (e) => { toast(e.message, 'error'); setRemove(null); } });
@@ -34,9 +33,9 @@ export function Catalogue() {
     return (
         <div>
             <PageHeader title="Catalogue management" actions={<Button onClick={() => setEdit({ is_active: true, city: 'Bhatkal' })}>Add {cfg.title.toLowerCase().replace(/s$/, '')}</Button>} />
-            <Tabs className="mb-3" value={type} onChange={(t) => { setType(t); setPage(1); setQ(''); }} tabs={Object.entries(TAXONOMY).map(([k, v]) => [k, v.title])} />
+            <Tabs className="mb-3" value={type} onChange={(t) => { setType(t); setQ(''); }} tabs={Object.entries(TAXONOMY).map(([k, v]) => [k, v.title])} />
             <Toolbar><Input type="search" placeholder="Search" value={q} onChange={(e) => setQ(e.target.value)} />{type === 'phone-models' && <Select value={brand} onChange={(e) => setBrand(e.target.value)} placeholder="All brands" options={(meta?.brands || []).map((b) => ({ value: b.id, label: b.name }))} />}</Toolbar>
-            <DataTable state={state} onPage={setPage} empty="No entries" columns={[
+            <DataTable state={state} empty="No entries" columns={[
                 { key: 'name', label: 'Name', render: (r) => <b>{r.name}</b> },
                 type === 'phone-models' && { key: 'brand', label: 'Brand', render: (r) => r.brand?.name },
                 type === 'phone-models' && { key: 'release_year', label: 'Year' },
@@ -153,13 +152,12 @@ export function Reports() {
 
 export function SearchInsights() {
     const [noResults, setNoResults] = useState(true);
-    const [page, setPage] = useState(1);
-    const state = useApi('/admin/search-logs', { no_results: noResults ? 1 : '', page });
+    const state = usePaged('/admin/search-logs', { no_results: noResults ? 1 : '' });
     return (
         <div>
             <PageHeader title="Search insights" subtitle="What Bhatkal is searching for. Share no-result terms with merchants to fill catalogue gaps." />
-            <Toolbar><Checkbox label="Only searches with no results" checked={noResults} onChange={(e) => { setNoResults(e.target.checked); setPage(1); }} /></Toolbar>
-            <DataTable state={state} onPage={setPage} rowKey="query" empty="No searches logged" emptyIcon="search" columns={[{ key: 'query', label: 'Search term', render: (s) => <b>{s.query}</b> }, { key: 'searches', label: 'Searches' }, { key: 'min_results', label: 'Min results' }, { key: 'last', label: 'Last searched', render: (s) => dateTime(s.last_searched) }]} />
+            <Toolbar><Checkbox label="Only searches with no results" checked={noResults} onChange={(e) => { setNoResults(e.target.checked); }} /></Toolbar>
+            <DataTable state={state} rowKey="query" empty="No searches logged" emptyIcon="search" columns={[{ key: 'query', label: 'Search term', render: (s) => <b>{s.query}</b> }, { key: 'searches', label: 'Searches' }, { key: 'min_results', label: 'Min results' }, { key: 'last', label: 'Last searched', render: (s) => dateTime(s.last_searched) }]} />
         </div>
     );
 }
@@ -167,14 +165,13 @@ export function SearchInsights() {
 export function ActivityLogs() {
     const [action, setAction] = useState('');
     const da = useDebounced(action);
-    const [page, setPage] = useState(1);
     const [open, setOpen] = useState(null);
-    const state = useApi('/admin/activity-logs', { action: da, page });
+    const state = usePaged('/admin/activity-logs', { action: da });
     return (
         <div>
             <PageHeader title="Admin activity log" subtitle="Audit trail of important administrative actions. Entries cannot be edited." />
             <Toolbar><Input type="search" placeholder="Filter by action, e.g. shop. or refund." value={action} onChange={(e) => setAction(e.target.value)} /></Toolbar>
-            <DataTable state={state} onPage={setPage} empty="No activity" emptyIcon="shield" onRowClick={setOpen} columns={[
+            <DataTable state={state} empty="No activity" emptyIcon="shield" onRowClick={setOpen} columns={[
                 { key: 'created_at', label: 'When', render: (l) => dateTime(l.created_at) }, { key: 'user', label: 'By', render: (l) => l.user?.name || 'System' },
                 { key: 'action', label: 'Action', render: (l) => <span className="font-mono text-xs">{l.action}</span> }, { key: 'description', label: 'Description' }, { key: 'ip', label: 'IP', render: (l) => <span className="text-xs text-slate-400">{l.ip}</span> },
             ]} />

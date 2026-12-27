@@ -5,7 +5,7 @@ import DataTable, { Toolbar } from '../../components/DataTable';
 import { ListCard } from '../../components/portal';
 import { Alert, Async, Button, ConfirmDialog, DL, Field, Input, Modal, PageHeader, Section, Select, StatusBadge, Tabs, Textarea, Timeline, WhatsAppButton } from '../../components/ui';
 import { post } from '../../lib/api';
-import { useAction, useApi, useDebounced } from '../../lib/hooks';
+import { useAction, useApi, useDebounced, usePaged } from '../../lib/hooks';
 import { useToast } from '../../lib/toast';
 import { ago, dateTime, label, money } from '../../lib/format';
 
@@ -17,15 +17,14 @@ export function MerchantOrders() {
     const navigate = useNavigate();
     const [q, setQ] = useState('');
     const dq = useDebounced(q);
-    const [page, setPage] = useState(1);
     const status = params.get('status') || '';
-    const state = useApi('/merchant/orders', { status, q: dq, page });
+    const state = usePaged('/merchant/orders', { status, q: dq });
     return (
         <div>
             <PageHeader title="Orders" subtitle="Order requests are not confirmed until you quote, the customer accepts, and you confirm." />
-            <Tabs className="mb-3" value={status} onChange={(s) => { setParams(s ? { status: s } : {}); setPage(1); }} tabs={[['', 'All'], ['action', 'Needs action'], ['pending', 'Pending'], ['active', 'In progress'], ['completed', 'Completed'], ['closed', 'Cancelled']]} />
+            <Tabs className="mb-3" value={status} onChange={(s) => { setParams(s ? { status: s } : {}); }} tabs={[['', 'All'], ['action', 'Needs action'], ['pending', 'Pending'], ['active', 'In progress'], ['completed', 'Completed'], ['closed', 'Cancelled']]} />
             <Toolbar><Input type="search" placeholder="Search reference" value={q} onChange={(e) => setQ(e.target.value)} /></Toolbar>
-            <DataTable state={state} onPage={setPage} empty="No orders here" emptyIcon="bag" onRowClick={(o) => navigate(`/merchant/orders/${o.id}`)}
+            <DataTable state={state} empty="No orders here" emptyIcon="bag" onRowClick={(o) => navigate(`/merchant/orders/${o.id}`)}
                 card={(o) => (
                     <ListCard to={`/merchant/orders/${o.id}`} title={o.customer?.name} meta={`${o.reference} · ${ago(o.created_at)} · ${o.fulfilment === 'delivery' ? 'Delivery' : 'Pickup'}`} status={<StatusBadge status={o.status} />}
                         footer={NEXT_STEP[o.status] && <span className="flex items-center justify-between text-sm font-semibold text-brand-700">{NEXT_STEP[o.status]}<Icon name="chevron" className="h-4 w-4" /></span>}>

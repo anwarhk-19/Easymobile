@@ -6,7 +6,7 @@ import { Alert, Async, Badge, Button, ConfirmDialog, DL, Field, Input, Modal, Pa
 import { openPrivate } from '../merchant/ShopForm';
 import { post } from '../../lib/api';
 import { useAuth } from '../../lib/auth';
-import { useAction, useApi, useDebounced } from '../../lib/hooks';
+import { useAction, useApi, useDebounced, usePaged } from '../../lib/hooks';
 import { useToast } from '../../lib/toast';
 import { ago, date, dateTime, label, money, time12 } from '../../lib/format';
 
@@ -60,15 +60,14 @@ export function Verification({ kind }) {
     const [status, setStatus] = useState(params.get('status') || 'pending');
     const [q, setQ] = useState('');
     const dq = useDebounced(q);
-    const [page, setPage] = useState(1);
-    const state = useApi(`/admin/${kind}`, { status, q: dq, page });
+    const state = usePaged(`/admin/${kind}`, { status, q: dq });
     const isShop = kind === 'shops';
     return (
         <div>
             <PageHeader title={isShop ? 'Shop verification' : 'Technician verification'} />
-            <Tabs className="mb-3" value={status} onChange={(s) => { setStatus(s); setPage(1); }} tabs={[['pending', 'Pending'], ['approved', 'Approved'], ['rejected', 'Rejected'], ['suspended', 'Suspended'], ['', 'All']]} />
+            <Tabs className="mb-3" value={status} onChange={(s) => { setStatus(s); }} tabs={[['pending', 'Pending'], ['approved', 'Approved'], ['rejected', 'Rejected'], ['suspended', 'Suspended'], ['', 'All']]} />
             <Toolbar><Input type="search" placeholder="Search name or phone" value={q} onChange={(e) => setQ(e.target.value)} /></Toolbar>
-            <DataTable state={state} onPage={setPage} empty="Nothing in this queue" emptyIcon={isShop ? 'store' : 'wrench'} onRowClick={(r) => navigate(`/admin/${kind}/${r.id}`)} columns={[
+            <DataTable state={state} empty="Nothing in this queue" emptyIcon={isShop ? 'store' : 'wrench'} onRowClick={(r) => navigate(`/admin/${kind}/${r.id}`)} columns={[
                 { key: 'name', label: 'Name', render: (r) => <><b>{r.name}</b>{r.is_featured && <Badge tone="amber" className="ml-1">Featured</Badge>}<span className="block text-xs text-slate-400">{isShop ? r.owner_name : r.shop_name}</span></> },
                 { key: 'area', label: 'Area', render: (r) => r.area?.name }, { key: 'phone', label: 'Phone', render: (r) => r.phone },
                 isShop ? { key: 'products_count', label: 'Products' } : { key: 'cats', label: 'Repairs', render: (r) => r.repair_categories?.length },
@@ -135,16 +134,15 @@ export function Users() {
     const [status, setStatus] = useState('');
     const [q, setQ] = useState('');
     const dq = useDebounced(q);
-    const [page, setPage] = useState(1);
     const [staff, setStaff] = useState(null);
-    const state = useApi('/admin/users', { role, status, q: dq, page });
+    const state = usePaged('/admin/users', { role, status, q: dq });
     const create = useAction(() => post('/admin/users/staff', staff), { onSuccess: () => { toast('Staff account created'); setStaff(null); state.reload(); }, onError: (e) => toast(e.message, 'error') });
     return (
         <div>
             <PageHeader title="Users" actions={user.role === 'admin' && <Button onClick={() => setStaff({ name: '', email: '', role: 'support', password: '' })}>Add staff</Button>} />
-            <Tabs className="mb-3" value={role} onChange={(r) => { setRole(r); setPage(1); }} tabs={[['', 'All'], ['customer', 'Customers'], ['merchant', 'Merchants'], ['technician', 'Technicians'], ['support', 'Support'], ['admin', 'Admins']]} />
+            <Tabs className="mb-3" value={role} onChange={(r) => { setRole(r); }} tabs={[['', 'All'], ['customer', 'Customers'], ['merchant', 'Merchants'], ['technician', 'Technicians'], ['support', 'Support'], ['admin', 'Admins']]} />
             <Toolbar><Input type="search" placeholder="Name, phone or email" value={q} onChange={(e) => setQ(e.target.value)} /><Select value={status} onChange={(e) => setStatus(e.target.value)} placeholder="Any status" options={['active', 'suspended']} /></Toolbar>
-            <DataTable state={state} onPage={setPage} empty="No users" emptyIcon="user" onRowClick={(u) => navigate(`/admin/users/${u.id}`)} columns={[
+            <DataTable state={state} empty="No users" emptyIcon="user" onRowClick={(u) => navigate(`/admin/users/${u.id}`)} columns={[
                 { key: 'name', label: 'Name', render: (u) => <b>{u.name}</b> }, { key: 'contact', label: 'Contact', render: (u) => u.phone || u.email }, { key: 'role', label: 'Role', render: (u) => label(u.role) },
                 { key: 'orders_count', label: 'Orders' }, { key: 'repair_requests_count', label: 'Repairs' }, { key: 'created_at', label: 'Joined', render: (u) => date(u.created_at) }, { key: 'status', label: 'Status', render: (u) => <StatusBadge status={u.status} /> },
             ]} />
@@ -202,16 +200,15 @@ export function Listings() {
     const [status, setStatus] = useState('');
     const [q, setQ] = useState('');
     const dq = useDebounced(q);
-    const [page, setPage] = useState(1);
     const [target, setTarget] = useState(null);
-    const state = useApi('/admin/products', { status, q: dq, page });
+    const state = usePaged('/admin/products', { status, q: dq });
     const act = useAction((p, action, reason) => post(`/admin/products/${p.id}/moderate`, { action, reason }), { onSuccess: () => { setTarget(null); state.reload(); toast('Listing updated'); }, onError: (e) => toast(e.message, 'error') });
     return (
         <div>
             <PageHeader title="Listing moderation" />
-            <Tabs className="mb-3" value={status} onChange={(s) => { setStatus(s); setPage(1); }} tabs={[['', 'All'], ['active', 'Active'], ['inactive', 'Inactive'], ['suspended', 'Suspended']]} />
+            <Tabs className="mb-3" value={status} onChange={(s) => { setStatus(s); }} tabs={[['', 'All'], ['active', 'Active'], ['inactive', 'Inactive'], ['suspended', 'Suspended']]} />
             <Toolbar><Input type="search" placeholder="Search name or SKU" value={q} onChange={(e) => setQ(e.target.value)} /></Toolbar>
-            <DataTable state={state} onPage={setPage} empty="No listings" emptyIcon="box" columns={[
+            <DataTable state={state} empty="No listings" emptyIcon="box" columns={[
                 { key: 'name', label: 'Product', render: (p) => <div className="flex min-w-56 items-center gap-3"><div className="h-10 w-10 shrink-0 overflow-hidden rounded-lg"><ProductImage product={p} className="h-10" /></div><div><b>{p.name}</b><span className="block text-xs text-slate-400">{p.sku} · {p.category?.name}</span></div></div> },
                 { key: 'shop', label: 'Shop', render: (p) => p.shop?.name }, { key: 'price', label: 'Price', render: (p) => money(p.effective_price) }, { key: 'stock', label: 'Stock', render: (p) => p.stock_quantity },
                 { key: 'status', label: 'Status', render: (p) => (p.is_suspended ? <Badge tone="red">Suspended</Badge> : <StatusBadge status={p.status} />) },

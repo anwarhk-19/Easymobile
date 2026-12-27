@@ -1,20 +1,19 @@
 import { useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import Icon from '../../components/icons';
-import { Alert, Async, Button, ConfirmDialog, DL, Empty, Field, Modal, PageHeader, Pagination, Section, StarInput, StatusBadge, Tabs, Textarea, Timeline, WhatsAppButton } from '../../components/ui';
+import { Alert, Async, Button, ConfirmDialog, DL, Empty, Field, Modal, PageHeader, LoadMore, Section, StarInput, StatusBadge, Tabs, Textarea, Timeline, WhatsAppButton } from '../../components/ui';
 import { post } from '../../lib/api';
-import { useAction, useApi } from '../../lib/hooks';
+import { useAction, useApi, usePaged } from '../../lib/hooks';
 import { useToast } from '../../lib/toast';
 import { dateTime, label, money } from '../../lib/format';
 
 export function Orders() {
     const [status, setStatus] = useState('');
-    const [page, setPage] = useState(1);
-    const state = useApi('/orders', { status, page });
+    const state = usePaged('/orders', { status });
     return (
         <div className="mx-auto max-w-3xl">
             <PageHeader title="My orders" back="/account" />
-            <Tabs value={status} onChange={(s) => { setStatus(s); setPage(1); }} tabs={[['', 'All'], ['open', 'Active'], ['completed', 'Completed'], ['cancelled', 'Cancelled']]} className="mb-4" />
+            <Tabs value={status} onChange={(s) => { setStatus(s); }} tabs={[['', 'All'], ['open', 'Active'], ['completed', 'Completed'], ['cancelled', 'Cancelled']]} className="mb-4" />
             <Async state={state}>
                 {(d) => d.data.length === 0 ? <Empty icon="bag" title="No orders yet" action={<Button as={Link} to="/search">Browse products</Button>}>Order requests you send to shops will appear here.</Empty> : (
                     <>
@@ -24,7 +23,7 @@ export function Orders() {
                                 <div className="text-right"><StatusBadge status={o.status} /><p className="mt-1 font-bold text-slate-900">{Number(o.total_amount) ? money(o.total_amount) : '—'}</p></div>
                             </Link></li>
                         ))}</ul>
-                        <Pagination meta={d} onPage={setPage} />
+                        <LoadMore state={state} />
                     </>
                 )}
             </Async>
@@ -153,8 +152,7 @@ export function OrderDetail({ guest = false }) {
 }
 
 export function Enquiries() {
-    const [page, setPage] = useState(1);
-    const state = useApi('/enquiries', { page });
+    const state = usePaged('/enquiries', null);
     return (
         <div className="mx-auto max-w-3xl">
             <PageHeader title="My enquiries" back="/account" />
@@ -167,7 +165,7 @@ export function Enquiries() {
                             {e.merchant_reply && <div className="mt-2 rounded-xl bg-brand-50 p-3 text-sm text-slate-800"><b>Shop reply:</b> {e.merchant_reply}</div>}
                             <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400"><span>{e.reference} · {dateTime(e.created_at)}</span>{e.order ? <Link className="font-semibold text-brand-700" to={`/orders/${e.order.id}`}>View order {e.order.reference}</Link> : e.product && <Link className="font-semibold text-brand-700" to={`/products/${e.product.slug}`}>Request order →</Link>}</div>
                         </li>
-                    ))}</ul><Pagination meta={d} onPage={setPage} /></>
+                    ))}</ul><LoadMore state={state} /></>
                 )}
             </Async>
         </div>

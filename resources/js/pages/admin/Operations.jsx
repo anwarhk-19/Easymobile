@@ -6,7 +6,7 @@ import { TicketThread } from '../customer/Support';
 import { AuthImage } from '../customer/Repairs';
 import { post, put } from '../../lib/api';
 import { useAuth } from '../../lib/auth';
-import { useAction, useApi, useDebounced, useMeta } from '../../lib/hooks';
+import { useAction, useApi, useDebounced, useMeta, usePaged } from '../../lib/hooks';
 import { useToast } from '../../lib/toast';
 import { ago, dateTime, label, money } from '../../lib/format';
 
@@ -16,14 +16,13 @@ export function AdminOrders() {
     const [q, setQ] = useState('');
     const dq = useDebounced(q);
     const [range, setRange] = useState({ from: '', to: '' });
-    const [page, setPage] = useState(1);
-    const state = useApi('/admin/orders', { status, q: dq, page, ...range });
+    const state = usePaged('/admin/orders', { status, q: dq, ...range });
     return (
         <div>
             <PageHeader title="Orders" />
-            <Tabs className="mb-3" value={status} onChange={(s) => { setStatus(s); setPage(1); }} tabs={['', 'requested', 'quoted', 'accepted', 'confirmed', 'ready', 'handed_over', 'completed', 'cancelled', 'rejected'].map((s) => [s, s ? label(s) : 'All'])} />
+            <Tabs className="mb-3" value={status} onChange={(s) => { setStatus(s); }} tabs={['', 'requested', 'quoted', 'accepted', 'confirmed', 'ready', 'handed_over', 'completed', 'cancelled', 'rejected'].map((s) => [s, s ? label(s) : 'All'])} />
             <Toolbar><Input type="search" placeholder="Reference" value={q} onChange={(e) => setQ(e.target.value)} /><Input type="date" aria-label="From" value={range.from} onChange={(e) => setRange({ ...range, from: e.target.value })} /><Input type="date" aria-label="To" value={range.to} onChange={(e) => setRange({ ...range, to: e.target.value })} /></Toolbar>
-            <DataTable state={state} onPage={setPage} empty="No orders" emptyIcon="bag" onRowClick={(o) => navigate(`/admin/orders/${o.id}`)} columns={[
+            <DataTable state={state} empty="No orders" emptyIcon="bag" onRowClick={(o) => navigate(`/admin/orders/${o.id}`)} columns={[
                 { key: 'reference', label: 'Order', render: (o) => <><b>{o.reference}</b><span className="block text-xs text-slate-400">{ago(o.created_at)}</span></> },
                 { key: 'shop', label: 'Shop', render: (o) => o.shop?.name }, { key: 'customer', label: 'Customer', render: (o) => o.customer?.name },
                 { key: 'total', label: 'Total', render: (o) => money(o.total_amount) }, { key: 'commission', label: 'Commission', render: (o) => money(o.commission_amount) },
@@ -86,14 +85,13 @@ export function AdminRepairs() {
     const [status, setStatus] = useState('');
     const [q, setQ] = useState('');
     const dq = useDebounced(q);
-    const [page, setPage] = useState(1);
-    const state = useApi('/admin/repairs', { status, q: dq, page });
+    const state = usePaged('/admin/repairs', { status, q: dq });
     return (
         <div>
             <PageHeader title="Repair jobs" />
-            <Tabs className="mb-3" value={status} onChange={(s) => { setStatus(s); setPage(1); }} tabs={['', 'submitted', 'accepted', 'quoted', 'approved', 'in_progress', 'ready_for_handover', 'completed', 'cancelled', 'rejected'].map((s) => [s, s ? label(s) : 'All'])} />
+            <Tabs className="mb-3" value={status} onChange={(s) => { setStatus(s); }} tabs={['', 'submitted', 'accepted', 'quoted', 'approved', 'in_progress', 'ready_for_handover', 'completed', 'cancelled', 'rejected'].map((s) => [s, s ? label(s) : 'All'])} />
             <Toolbar><Input type="search" placeholder="Reference" value={q} onChange={(e) => setQ(e.target.value)} /></Toolbar>
-            <DataTable state={state} onPage={setPage} empty="No repairs" emptyIcon="wrench" onRowClick={(r) => navigate(`/admin/repairs/${r.id}`)} columns={[
+            <DataTable state={state} empty="No repairs" emptyIcon="wrench" onRowClick={(r) => navigate(`/admin/repairs/${r.id}`)} columns={[
                 { key: 'reference', label: 'Job', render: (r) => <><b>{r.reference}</b><span className="block text-xs text-slate-400">{ago(r.created_at)}</span></> },
                 { key: 'device', label: 'Device', render: (r) => `${r.brand?.name} ${r.phone_model?.name || r.device_model_text || ''}` }, { key: 'cat', label: 'Repair', render: (r) => r.repair_category?.name },
                 { key: 'tech', label: 'Technician', render: (r) => r.technician?.name }, { key: 'customer', label: 'Customer', render: (r) => r.customer?.name },
@@ -137,9 +135,8 @@ export function AdminTickets() {
     const init = new URLSearchParams(window.location.search);
     const [f, setF] = useState({ status: '', category: '', priority: '', escalated: init.get('escalated') || '', overdue: '', assigned: '', q: '' });
     const dq = useDebounced(f.q);
-    const [page, setPage] = useState(1);
-    const state = useApi('/admin/tickets', { ...f, q: dq, page });
-    const upd = (k) => (e) => { setF({ ...f, [k]: e.target.type === 'checkbox' ? (e.target.checked ? '1' : '') : e.target.value }); setPage(1); };
+    const state = usePaged('/admin/tickets', { ...f, q: dq });
+    const upd = (k) => (e) => { setF({ ...f, [k]: e.target.type === 'checkbox' ? (e.target.checked ? '1' : '') : e.target.value }); };
     return (
         <div>
             <PageHeader title="Complaints & support" subtitle="Pilot SLA: acknowledge within one business day." />
@@ -152,7 +149,7 @@ export function AdminTickets() {
                 <Checkbox label="Overdue" checked={!!f.overdue} onChange={upd('overdue')} />
                 <Checkbox label="Assigned to me" checked={f.assigned === 'me'} onChange={(e) => setF({ ...f, assigned: e.target.checked ? 'me' : '' })} />
             </Toolbar>
-            <DataTable state={state} onPage={setPage} empty="No tickets" emptyIcon="ticket" onRowClick={(t) => navigate(`/admin/tickets/${t.id}`)} columns={[
+            <DataTable state={state} empty="No tickets" emptyIcon="ticket" onRowClick={(t) => navigate(`/admin/tickets/${t.id}`)} columns={[
                 { key: 'reference', label: 'Ticket', render: (t) => <><b>{t.reference}</b><span className="block max-w-64 truncate text-xs text-slate-500">{t.subject}</span></> },
                 { key: 'category', label: 'Category', render: (t) => label(t.category) }, { key: 'user', label: 'Raised by', render: (t) => <>{t.user?.name}<span className="block text-xs text-slate-400">{label(t.user?.role)}</span></> },
                 { key: 'priority', label: 'Priority', render: (t) => <Badge tone={{ urgent: 'red', high: 'amber', normal: 'slate', low: 'slate' }[t.priority]}>{label(t.priority)}</Badge> },

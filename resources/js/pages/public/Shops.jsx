@@ -2,16 +2,16 @@ import { useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { ProductCard, ShopCard } from '../../components/cards';
 import EnquiryModal from '../../components/EnquiryModal';
-import { Async, Button, CardGridSkeleton, Checkbox, Empty, Pagination, PageHeader, Section, Select, Stars, Tabs, WhatsAppButton } from '../../components/ui';
+import { Async, Button, CardGridSkeleton, Checkbox, Empty, LoadMore, PageHeader, Section, Select, Stars, Tabs, WhatsAppButton } from '../../components/ui';
 import { ReviewList, ShopInfo } from './ProductDetail';
-import { useApi, useMeta } from '../../lib/hooks';
+import { useApi, useMeta, usePaged } from '../../lib/hooks';
 import { useAuth } from '../../lib/auth';
 
 export function Shops() {
     const meta = useMeta();
     const [params, setParams] = useSearchParams();
     const set = (k, v) => { const n = new URLSearchParams(params); v ? n.set(k, v) : n.delete(k); n.delete('page'); setParams(n); };
-    const state = useApi('/shops', Object.fromEntries(params));
+    const state = usePaged('/shops', Object.fromEntries([...params.entries()].filter(([k]) => k !== 'page')));
     return (
         <div>
             <PageHeader title="Mobile shops in Bhatkal" subtitle="Verified local shops. Check hours, delivery and ratings before you visit." />
@@ -21,7 +21,7 @@ export function Shops() {
             </div>
             <Async state={state} skeleton={<CardGridSkeleton count={6} />}>
                 {(d) => d.data.length === 0 ? <Empty icon="store" title="No shops match these filters">Try another area or remove the delivery filter.</Empty> : (
-                    <><div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{d.data.map((s) => <ShopCard key={s.id} shop={s} />)}</div><Pagination meta={d} onPage={(p) => set('page', String(p))} /></>
+                    <><div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{d.data.map((s) => <ShopCard key={s.id} shop={s} />)}</div><LoadMore state={state} noun="shops" /></>
                 )}
             </Async>
         </div>
@@ -34,10 +34,9 @@ export function ShopDetail() {
     const { user } = useAuth();
     const navigate = useNavigate();
     const [cat, setCat] = useState('');
-    const [page, setPage] = useState(1);
     const [enquire, setEnquire] = useState(false);
     const shopId = state.data?.shop?.id;
-    const products = useApi(shopId ? '/products' : null, { shop_id: shopId, category: cat, page });
+    const products = usePaged(shopId ? '/products' : null, { shop_id: shopId, category: cat });
 
     return (
         <Async state={state}>
@@ -59,10 +58,10 @@ export function ShopDetail() {
                     </div>
                     <div className="mt-4 grid gap-4 lg:grid-cols-[1fr_340px]">
                         <div>
-                            <Tabs value={cat} onChange={(c) => { setCat(c); setPage(1); }} tabs={[['', 'All'], ...categories.map((c) => [c.slug, c.name])]} className="mb-4" />
+                            <Tabs value={cat} onChange={(c) => { setCat(c); }} tabs={[['', 'All'], ...categories.map((c) => [c.slug, c.name])]} className="mb-4" />
                             <Async state={products} skeleton={<CardGridSkeleton count={6} />}>
                                 {(d) => d.data.length === 0 ? <Empty title="No products listed yet">Contact the shop directly — they may have what you need.</Empty> : (
-                                    <><div className="grid grid-cols-2 gap-3 sm:grid-cols-3">{d.data.map((p) => <ProductCard key={p.id} product={p} />)}</div><Pagination meta={d} onPage={setPage} /></>
+                                    <><div className="grid grid-cols-2 gap-3 sm:grid-cols-3">{d.data.map((p) => <ProductCard key={p.id} product={p} />)}</div><LoadMore state={products} noun="products" /></>
                                 )}
                             </Async>
                         </div>

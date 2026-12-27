@@ -3,21 +3,20 @@ import { Link } from 'react-router-dom';
 import DataTable, { Toolbar } from '../../components/DataTable';
 import { Alert, Async, Badge, Button, Checkbox, ConfirmDialog, Field, Input, Modal, PageHeader, Section, Select, Stars, StatusBadge, Tabs, Textarea } from '../../components/ui';
 import { del, post, put } from '../../lib/api';
-import { useAction, useApi, useMeta } from '../../lib/hooks';
+import { useAction, useApi, useMeta, usePaged } from '../../lib/hooks';
 import { useToast } from '../../lib/toast';
 import { date, dateTime, label, money } from '../../lib/format';
 
 export function Reviews() {
     const toast = useToast();
     const [status, setStatus] = useState('pending');
-    const [page, setPage] = useState(1);
-    const state = useApi('/admin/reviews', { status, page });
+    const state = usePaged('/admin/reviews', { status });
     const act = useAction((id, s) => post(`/admin/reviews/${id}/moderate`, { status: s }), { onSuccess: () => { toast('Review moderated'); state.reload(); }, onError: (e) => toast(e.message, 'error') });
     return (
         <div>
             <PageHeader title="Reviews & ratings" subtitle="Only customers with a completed order or repair can review. Ratings count once approved." />
-            <Tabs className="mb-4" value={status} onChange={(s) => { setStatus(s); setPage(1); }} tabs={[['pending', 'Pending'], ['approved', 'Approved'], ['rejected', 'Rejected'], ['', 'All']]} />
-            <DataTable state={state} onPage={setPage} empty="No reviews" emptyIcon="star" columns={[
+            <Tabs className="mb-4" value={status} onChange={(s) => { setStatus(s); }} tabs={[['pending', 'Pending'], ['approved', 'Approved'], ['rejected', 'Rejected'], ['', 'All']]} />
+            <DataTable state={state} empty="No reviews" emptyIcon="star" columns={[
                 { key: 'for', label: 'For', render: (r) => <><b>{r.reviewable_name}</b><span className="block text-xs text-slate-400">{label(r.reviewable_type)} · {r.order?.reference || r.repair_request?.reference}</span></> },
                 { key: 'rating', label: 'Rating', render: (r) => <Stars value={r.rating} /> }, { key: 'comment', label: 'Review', render: (r) => <span className="block max-w-sm text-slate-700">{r.comment || '—'}</span> },
                 { key: 'customer', label: 'By', render: (r) => <>{r.customer?.name}<span className="block text-xs text-slate-400">{date(r.created_at)}</span></> },
@@ -31,16 +30,15 @@ export function Reviews() {
 export function Refunds() {
     const toast = useToast();
     const [status, setStatus] = useState('requested');
-    const [page, setPage] = useState(1);
     const [target, setTarget] = useState(null);
     const [form, setForm] = useState({ status: 'processed', method: 'upi', reference: '', admin_note: '' });
-    const state = useApi('/admin/refunds', { status, page });
+    const state = usePaged('/admin/refunds', { status });
     const act = useAction(() => post(`/admin/refunds/${target.id}/process`, form), { onSuccess: () => { toast('Refund updated'); setTarget(null); state.reload(); }, onError: (e) => toast(e.message, 'error') });
     return (
         <div>
             <PageHeader title="Refunds & cancellations" subtitle="Raise refunds from an order page. Processing records the refund; money is returned manually." />
-            <Tabs className="mb-4" value={status} onChange={(s) => { setStatus(s); setPage(1); }} tabs={[['requested', 'Requested'], ['approved', 'Approved'], ['processed', 'Processed'], ['rejected', 'Rejected'], ['', 'All']]} />
-            <DataTable state={state} onPage={setPage} empty="No refunds" emptyIcon="refresh" columns={[
+            <Tabs className="mb-4" value={status} onChange={(s) => { setStatus(s); }} tabs={[['requested', 'Requested'], ['approved', 'Approved'], ['processed', 'Processed'], ['rejected', 'Rejected'], ['', 'All']]} />
+            <DataTable state={state} empty="No refunds" emptyIcon="refresh" columns={[
                 { key: 'order', label: 'Order', render: (r) => <Link className="font-semibold text-brand-700" to={`/admin/orders/${r.order_id}`}>{r.order?.reference}</Link> },
                 { key: 'shop', label: 'Shop', render: (r) => r.order?.shop?.name }, { key: 'amount', label: 'Amount', render: (r) => <b>{money(r.amount)}</b> },
                 { key: 'reason', label: 'Reason', render: (r) => <span className="block max-w-xs">{r.reason}</span> }, { key: 'by', label: 'Raised', render: (r) => <>{r.requester?.name}<span className="block text-xs text-slate-400">{dateTime(r.created_at)}</span></> },
@@ -61,10 +59,9 @@ export function Refunds() {
 export function Settlements() {
     const toast = useToast();
     const [tab, setTab] = useState('outstanding');
-    const [page, setPage] = useState(1);
     const [status, setStatus] = useState('');
     const outstanding = useApi(tab === 'outstanding' ? '/admin/settlements/outstanding' : null);
-    const list = useApi(tab === 'history' ? '/admin/settlements' : null, { page, status });
+    const list = usePaged(tab === 'history' ? '/admin/settlements' : null, { status });
     const [gen, setGen] = useState(null);
     const [pay, setPay] = useState(null);
     const generate = useAction(() => post('/admin/settlements', gen), { onSuccess: () => { toast('Settlement generated'); setGen(null); outstanding.reload(); setTab('history'); }, onError: (e) => toast(e.message, 'error') });
@@ -85,7 +82,7 @@ export function Settlements() {
             ) : (
                 <>
                     <Toolbar><Select value={status} onChange={(e) => setStatus(e.target.value)} placeholder="Any status" options={['pending', 'processing', 'paid', 'on_hold']} /></Toolbar>
-                    <DataTable state={list} onPage={setPage} empty="No settlements yet" emptyIcon="rupee" columns={[
+                    <DataTable state={list} empty="No settlements yet" emptyIcon="rupee" columns={[
                         { key: 'reference', label: 'Reference', render: (s) => <b>{s.reference}</b> }, { key: 'shop', label: 'Shop', render: (s) => s.shop?.name },
                         { key: 'period', label: 'Period', render: (s) => `${date(s.period_start)} – ${date(s.period_end)}` }, { key: 'orders_count', label: 'Orders' },
                         { key: 'gross', label: 'Gross', render: (s) => money(s.gross_amount) }, { key: 'fee', label: 'Fee', render: (s) => money(s.platform_fee) }, { key: 'refunds', label: 'Refunds', render: (s) => money(s.refunds) },

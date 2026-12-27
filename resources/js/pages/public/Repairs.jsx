@@ -1,9 +1,9 @@
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import Icon from '../../components/icons';
 import { TechnicianCard } from '../../components/cards';
-import { Async, Badge, Button, CardGridSkeleton, Checkbox, DL, Empty, PageHeader, Pagination, Section, Select, Stars, WhatsAppButton } from '../../components/ui';
+import { Async, Badge, Button, CardGridSkeleton, Checkbox, DL, Empty, PageHeader, LoadMore, Section, Select, Stars, WhatsAppButton } from '../../components/ui';
 import { ReviewList } from './ProductDetail';
-import { useApi, useMeta } from '../../lib/hooks';
+import { useApi, useMeta, usePaged } from '../../lib/hooks';
 import { useAuth } from '../../lib/auth';
 import { time12 } from '../../lib/format';
 
@@ -11,8 +11,8 @@ export function RepairsHome() {
     const meta = useMeta();
     const [params, setParams] = useSearchParams();
     const set = (k, v) => { const n = new URLSearchParams(params); v ? n.set(k, v) : n.delete(k); n.delete('page'); setParams(n); };
-    const q = { repair_category: params.get('category'), brand_id: params.get('brand_id'), area_id: params.get('area_id'), pickup: params.get('pickup'), page: params.get('page') };
-    const state = useApi('/technicians', q);
+    const q = { repair_category: params.get('category'), brand_id: params.get('brand_id'), area_id: params.get('area_id'), pickup: params.get('pickup') };
+    const state = usePaged('/technicians', q);
 
     return (
         <div>
@@ -35,7 +35,7 @@ export function RepairsHome() {
             </div>
             <Async state={state} skeleton={<CardGridSkeleton count={6} />}>
                 {(d) => d.data.length === 0 ? <Empty icon="wrench" title="No technicians match">Try a different repair type or area.</Empty> : (
-                    <><div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{d.data.map((t) => <TechnicianCard key={t.id} tech={t} />)}</div><Pagination meta={d} onPage={(p) => set('page', String(p))} /></>
+                    <><div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{d.data.map((t) => <TechnicianCard key={t.id} tech={t} />)}</div><LoadMore state={state} noun="technicians" /></>
                 )}
             </Async>
         </div>

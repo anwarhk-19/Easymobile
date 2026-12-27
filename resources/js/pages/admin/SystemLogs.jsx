@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
 import Icon from '../../components/icons';
 import { Toolbar } from '../../components/DataTable';
-import { Alert, Async, Badge, Button, ConfirmDialog, Empty, Input, PageHeader, Pagination, Select, Tabs } from '../../components/ui';
+import { Alert, Async, Badge, Button, ConfirmDialog, Empty, Input, PageHeader, LoadMore, Select, Tabs } from '../../components/ui';
 import { del, fetchPrivate } from '../../lib/api';
-import { useAction, useApi, useDebounced } from '../../lib/hooks';
+import { useAction, useApi, useDebounced, usePaged } from '../../lib/hooks';
 import { useToast } from '../../lib/toast';
 import { ago, label } from '../../lib/format';
 
@@ -35,10 +35,9 @@ export default function SystemLogs() {
     const [level, setLevel] = useState('');
     const [q, setQ] = useState('');
     const dq = useDebounced(q, 400);
-    const [page, setPage] = useState(1);
     const [confirmClear, setConfirmClear] = useState(false);
     useEffect(() => { if (!file && files.data?.files?.length) setFile(files.data.files[0].name); }, [files.data, file]);
-    const entries = useApi(file ? `/admin/system-logs/${encodeURIComponent(file)}` : null, { level, q: dq, page });
+    const entries = usePaged(file ? `/admin/system-logs/${encodeURIComponent(file)}` : null, { level, q: dq });
     const clear = useAction(() => del(`/admin/system-logs/${encodeURIComponent(file)}`), { onSuccess: (r) => { toast(r.message); setConfirmClear(false); entries.reload(); files.reload(); }, onError: (e) => toast(e.message, 'error') });
 
     const download = async () => {
@@ -57,12 +56,12 @@ export default function SystemLogs() {
                 {(f) => f.files.length === 0 ? <Empty icon="file" title="No log files yet">Laravel creates storage/logs/laravel.log the first time something is logged.</Empty> : (
                     <>
                         <Toolbar>
-                            {f.files.length > 1 && <Select aria-label="Log file" value={file} onChange={(e) => { setFile(e.target.value); setPage(1); }} options={f.files.map((x) => ({ value: x.name, label: `${x.name} (${size(x.size)})` }))} />}
-                            <Input type="search" placeholder="Search messages and stack traces" value={q} onChange={(e) => { setQ(e.target.value); setPage(1); }} />
+                            {f.files.length > 1 && <Select aria-label="Log file" value={file} onChange={(e) => { setFile(e.target.value); }} options={f.files.map((x) => ({ value: x.name, label: `${x.name} (${size(x.size)})` }))} />}
+                            <Input type="search" placeholder="Search messages and stack traces" value={q} onChange={(e) => { setQ(e.target.value); }} />
                             {f.files.length === 1 && <span className="text-sm text-slate-500">{f.files[0].name} · {size(f.files[0].size)} · updated {ago(f.files[0].modified_at)}</span>}
                         </Toolbar>
                         {entries.data && (
-                            <Tabs className="mb-3" value={level} onChange={(l) => { setLevel(l); setPage(1); }}
+                            <Tabs className="mb-3" value={level} onChange={(l) => { setLevel(l); }}
                                 tabs={[['', 'All'], ...Object.entries(entries.data.counts).filter(([, n]) => n > 0).map(([l, n]) => [l, label(l), n])]} />
                         )}
                         {entries.data?.truncated && <div className="mb-3"><Alert tone="amber">This file is large — only the most recent {size(f.max_bytes)} is shown. Download it for the full history, or clear it.</Alert></div>}
@@ -70,7 +69,7 @@ export default function SystemLogs() {
                             {(d) => d.data.length === 0 ? <Empty icon="check" title={q || level ? 'No matching entries' : 'Log is empty'}>{q || level ? 'Try another level or search term.' : 'Nothing has been logged yet.'}</Empty> : (
                                 <>
                                     <ul className="card overflow-hidden">{d.data.map((e, i) => <Entry key={`${d.current_page}-${i}-${e.datetime}`} e={e} />)}</ul>
-                                    <Pagination meta={d} onPage={setPage} />
+                                    <LoadMore state={entries} noun="entries" />
                                 </>
                             )}
                         </Async>

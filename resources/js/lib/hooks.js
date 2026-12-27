@@ -26,6 +26,64 @@ export function useApi(path, params = null, deps = []) {
     return { ...state, reload: load, setData: (d) => setState((s) => ({ ...s, data: typeof d === 'function' ? d(s.data) : d })) };
 }
 
+/**
+ * Infinite list for paginated endpoints. Same shape as useApi (data is the paginator, with `data` holding
+ * every row loaded so far), plus loadMore / hasMore / loadingMore / moreError for <LoadMore>.
+ * Changing path or params starts again from page 1. reload() refreshes every page already loaded.
+ */
+export function usePaged(path, params = null) {
+    const [state, setState] = useState({ data: null, error: null, loading: !!path, loadingMore: false, moreError: null });
+    const ctrl = useRef();
+    const busy = useRef(false);
+    const key = path ? path + JSON.stringify(params || {}) : null;
+    const keyRef = useRef(key);
+    keyRef.current = key;
+
+    const fetchPage = (page, signal) => api(path, { params: { ...(params || {}), page }, signal });
+
+    const load = useCallback(async (pages = 1) => {
+        if (!path) { setState({ data: null, error: null, loading: false, loadingMore: false, moreError: null }); return; }
+        ctrl.current?.abort();
+        ctrl.current = new AbortController();
+        const signal = ctrl.current.signal;
+        busy.current = false;
+        setState((s) => ({ ...s, loading: true, error: null, moreError: null }));
+        try {
+            const results = await Promise.all(Array.from({ length: pages }, (_, i) => fetchPage(i + 1, signal)));
+            const last = results[results.length - 1];
+            setState({ data: { ...last, data: results.flatMap((r) => r.data) }, error: null, loading: false, loadingMore: false, moreError: null });
+        } catch (error) {
+            if (error.name !== 'AbortError') setState({ data: null, error, loading: false, loadingMore: false, moreError: null });
+        }
+    }, [key]); // eslint-disable-line react-hooks/exhaustive-deps
+
+    useEffect(() => { load(1); return () => ctrl.current?.abort(); }, [load]);
+
+    const hasMore = !!state.data && state.data.current_page < state.data.last_page;
+    const loadMore = useCallback(async () => {
+        if (busy.current || !state.data || state.data.current_page >= state.data.last_page) return;
+        busy.current = true;
+        const startedKey = keyRef.current;
+        setState((s) => ({ ...s, loadingMore: true, moreError: null }));
+        try {
+            const next = await fetchPage(state.data.current_page + 1, ctrl.current?.signal);
+            if (keyRef.current !== startedKey) return; // filters changed meanwhile
+            setState((s) => {
+                const seen = new Set(s.data.data.map((r) => r.id ?? JSON.stringify(r)));
+                return { ...s, loadingMore: false, data: { ...next, data: [...s.data.data, ...next.data.filter((r) => !seen.has(r.id ?? JSON.stringify(r)))] } };
+            });
+        } catch (error) {
+            if (error.name !== 'AbortError') setState((s) => ({ ...s, loadingMore: false, moreError: error }));
+        } finally { busy.current = false; }
+    }, [state.data]); // eslint-disable-line react-hooks/exhaustive-deps
+
+    return {
+        ...state, hasMore, loadMore,
+        reload: () => load(Math.max(1, state.data?.current_page || 1)),
+        setData: (d) => setState((s) => ({ ...s, data: typeof d === 'function' ? d(s.data) : d })),
+    };
+}
+
 /** Wraps an async action with busy state + error capture for forms and buttons. */
 export function useAction(fn, { onSuccess, onError } = {}) {
     const [busy, setBusy] = useState(false);

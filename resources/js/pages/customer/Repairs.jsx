@@ -1,15 +1,14 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import Icon from '../../components/icons';
-import { Alert, Async, Badge, Button, Checkbox, ConfirmDialog, DL, Empty, Field, FileDrop, Input, Modal, PageHeader, Pagination, Section, Select, StarInput, StatusBadge, Textarea, Timeline, WhatsAppButton } from '../../components/ui';
+import { Alert, Async, Badge, Button, Checkbox, ConfirmDialog, DL, Empty, Field, FileDrop, Input, Modal, PageHeader, LoadMore, Section, Select, StarInput, StatusBadge, Textarea, Timeline, WhatsAppButton } from '../../components/ui';
 import { get, post, tokenStore } from '../../lib/api';
-import { useAction, useApi, useForm, useMeta } from '../../lib/hooks';
+import { useAction, useApi, useForm, useMeta, usePaged } from '../../lib/hooks';
 import { useToast } from '../../lib/toast';
 import { date, dateTime, label, money } from '../../lib/format';
 
 export function MyRepairs() {
-    const [page, setPage] = useState(1);
-    const state = useApi('/repairs', { page });
+    const state = usePaged('/repairs', null);
     return (
         <div className="mx-auto max-w-3xl">
             <PageHeader title="My repairs" back="/account" actions={<Button as={Link} to="/repairs/new"><Icon name="plus" className="h-4 w-4" />New repair</Button>} />
@@ -20,7 +19,7 @@ export function MyRepairs() {
                             <div className="min-w-0"><p className="font-semibold text-slate-900">{r.brand.name} {r.phone_model?.name || r.device_model_text} · {r.repair_category.name}</p><p className="text-sm text-slate-600">{r.technician.name}</p><p className="mt-1 text-xs text-slate-400">{r.reference} · {dateTime(r.created_at)}</p></div>
                             <StatusBadge status={r.status} />
                         </Link></li>
-                    ))}</ul><Pagination meta={d} onPage={setPage} /></>
+                    ))}</ul><LoadMore state={state} /></>
                 )}
             </Async>
         </div>

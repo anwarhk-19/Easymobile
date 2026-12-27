@@ -11,7 +11,7 @@ import { AuthImage } from '../customer/Repairs';
 import { FileDrop } from '../../components/ui';
 import { get, post } from '../../lib/api';
 import { useAuth } from '../../lib/auth';
-import { useAction, useApi, useForm, useMeta } from '../../lib/hooks';
+import { useAction, useApi, useForm, useMeta, usePaged } from '../../lib/hooks';
 import { useToast } from '../../lib/toast';
 import { ago, dateTime, label, minutes, money } from '../../lib/format';
 
@@ -88,13 +88,12 @@ function Dashboard() {
 function RepairList() {
     const navigate = useNavigate();
     const [status, setStatus] = useState(new URLSearchParams(window.location.search).get('status') || 'active');
-    const [page, setPage] = useState(1);
-    const state = useApi('/technician/repairs', { status, page });
+    const state = usePaged('/technician/repairs', { status });
     return (
         <div>
             <PageHeader title="Repair jobs" />
-            <Tabs className="mb-4" value={status} onChange={(s) => { setStatus(s); setPage(1); }} tabs={[['new', 'New'], ['active', 'Active'], ['closed', 'Closed'], ['', 'All']]} />
-            <DataTable state={state} onPage={setPage} empty="No jobs here" emptyIcon="wrench" onRowClick={(r) => navigate(`/technician/repairs/${r.id}`)} card={(r) => <JobCard r={r} />} columns={[
+            <Tabs className="mb-4" value={status} onChange={(s) => { setStatus(s); }} tabs={[['new', 'New'], ['active', 'Active'], ['closed', 'Closed'], ['', 'All']]} />
+            <DataTable state={state} empty="No jobs here" emptyIcon="wrench" onRowClick={(r) => navigate(`/technician/repairs/${r.id}`)} card={(r) => <JobCard r={r} />} columns={[
                 { key: 'reference', label: 'Job', render: (r) => <><b>{r.reference}</b><span className="block text-xs text-slate-400">{ago(r.created_at)}</span></> },
                 { key: 'device', label: 'Device', render: (r) => device(r) }, { key: 'cat', label: 'Repair', render: (r) => r.repair_category.name },
                 { key: 'mode', label: 'Mode', render: (r) => label(r.service_mode) }, { key: 'customer', label: 'Customer', render: (r) => r.customer?.name },

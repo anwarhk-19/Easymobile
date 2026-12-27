@@ -5,7 +5,7 @@ import DataTable, { Toolbar } from '../../components/DataTable';
 import { Freshness, ProductImage } from '../../components/cards';
 import { Alert, Async, Badge, Button, ConfirmDialog, Field, FileDrop, Input, Modal, PageHeader, Section, Select, StatusBadge, Tabs, Textarea } from '../../components/ui';
 import { del, get, post } from '../../lib/api';
-import { useAction, useApi, useDebounced, useForm, useMeta } from '../../lib/hooks';
+import { useAction, useApi, useDebounced, useForm, useMeta, usePaged } from '../../lib/hooks';
 import { useToast } from '../../lib/toast';
 import { dateTime, label, money } from '../../lib/format';
 
@@ -38,10 +38,9 @@ export function Products() {
     const toast = useToast();
     const [q, setQ] = useState('');
     const dq = useDebounced(q);
-    const [page, setPage] = useState(1);
     const [stockFor, setStockFor] = useState(null);
     const status = params.get('status') || '';
-    const state = useApi('/merchant/products', { q: dq, status, page });
+    const state = usePaged('/merchant/products', { q: dq, status });
     const confirm = useAction((id) => post(`/merchant/products/${id}/confirm-stock`), { onSuccess: () => { toast('Stock confirmed'); state.reload(); } });
     const confirmAll = useAction(() => post('/merchant/products/confirm-stock'), { onSuccess: (r) => { toast(r.message); state.reload(); } });
     const toggle = useAction((id) => post(`/merchant/products/${id}/toggle`), { onSuccess: () => state.reload() });
@@ -49,9 +48,9 @@ export function Products() {
     return (
         <div>
             <PageHeader title="Products" actions={<><Button variant="secondary" size="sm" busy={confirmAll.busy} onClick={() => confirmAll.run()}><Icon name="check" className="h-4 w-4" />Confirm all stock</Button><Button as={Link} variant="secondary" size="sm" to="/merchant/products/photos"><Icon name="upload" className="h-4 w-4" />Bulk photos</Button><Button as={Link} size="sm" to="/merchant/products/new"><Icon name="plus" className="h-4 w-4" />Add product</Button></>} />
-            <Tabs className="mb-3" value={status} onChange={(s) => { setParams(s ? { status: s } : {}); setPage(1); }} tabs={[['', 'All'], ['active', 'Active'], ['inactive', 'Hidden'], ['out_of_stock', 'Out of stock'], ['stale', 'Needs stock check'], ['suspended', 'Suspended']]} />
-            <Toolbar><Input type="search" placeholder="Search name or SKU" value={q} onChange={(e) => { setQ(e.target.value); setPage(1); }} /></Toolbar>
-            <DataTable state={state} onPage={setPage} empty="No products found" emptyIcon="box"
+            <Tabs className="mb-3" value={status} onChange={(s) => { setParams(s ? { status: s } : {}); }} tabs={[['', 'All'], ['active', 'Active'], ['inactive', 'Hidden'], ['out_of_stock', 'Out of stock'], ['stale', 'Needs stock check'], ['suspended', 'Suspended']]} />
+            <Toolbar><Input type="search" placeholder="Search name or SKU" value={q} onChange={(e) => { setQ(e.target.value); }} /></Toolbar>
+            <DataTable state={state} empty="No products found" emptyIcon="box"
                 card={(p) => (
                     <div className="card overflow-hidden">
                         <Link to={`/merchant/products/${p.id}`} className="flex gap-3 p-3 active:bg-slate-50">

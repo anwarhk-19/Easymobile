@@ -3,24 +3,23 @@ import { Link } from 'react-router-dom';
 import DataTable from '../../components/DataTable';
 import { Async, Button, Checkbox, Field, Input, Modal, PageHeader, Section, Stat, StatusBadge, Tabs, Textarea, WhatsAppButton } from '../../components/ui';
 import { post } from '../../lib/api';
-import { useAction, useApi } from '../../lib/hooks';
+import { useAction, useApi, usePaged } from '../../lib/hooks';
 import { useToast } from '../../lib/toast';
 import { date, dateTime, label, minutes, money } from '../../lib/format';
 
 export function MerchantEnquiries() {
     const [status, setStatus] = useState('new');
-    const [page, setPage] = useState(1);
     const [replyTo, setReplyTo] = useState(null);
     const [reply, setReply] = useState('');
     const [close, setClose] = useState(false);
     const toast = useToast();
-    const state = useApi('/merchant/enquiries', { status, page });
+    const state = usePaged('/merchant/enquiries', { status });
     const send = useAction(() => post(`/merchant/enquiries/${replyTo.id}/reply`, { reply, close }), { onSuccess: () => { toast('Reply sent'); setReplyTo(null); state.reload(); }, onError: (e) => toast(e.message, 'error') });
 
     return (
         <div>
             <PageHeader title="Enquiries" subtitle="Questions from customers. An enquiry is not an order." />
-            <Tabs className="mb-4" value={status} onChange={(s) => { setStatus(s); setPage(1); }} tabs={[['new', 'New'], ['responded', 'Replied'], ['converted', 'Became orders'], ['closed', 'Closed'], ['', 'All']]} />
+            <Tabs className="mb-4" value={status} onChange={(s) => { setStatus(s); }} tabs={[['new', 'New'], ['responded', 'Replied'], ['converted', 'Became orders'], ['closed', 'Closed'], ['', 'All']]} />
             <Async state={state}>
                 {(d) => d.data.length === 0 ? <DataTable state={{ data: [] }} columns={[]} empty="No enquiries here" emptyIcon="message" /> : (
                     <ul className="space-y-3">{d.data.map((e) => (
@@ -96,12 +95,11 @@ export function MerchantReports() {
 }
 
 export function MerchantSettlements() {
-    const [page, setPage] = useState(1);
-    const state = useApi('/merchant/settlements', { page });
+    const state = usePaged('/merchant/settlements', null);
     return (
         <div>
             <PageHeader title="Settlements" subtitle="Statements of what the platform owes you for completed orders. Payouts are made manually and recorded here." />
-            <DataTable state={state} onPage={setPage} empty="No settlements yet" emptyIcon="rupee" columns={[
+            <DataTable state={state} empty="No settlements yet" emptyIcon="rupee" columns={[
                 { key: 'reference', label: 'Reference', render: (s) => <b>{s.reference}</b> }, { key: 'period', label: 'Period', render: (s) => `${date(s.period_start)} – ${date(s.period_end)}` },
                 { key: 'orders_count', label: 'Orders' }, { key: 'gross_amount', label: 'Gross', render: (s) => money(s.gross_amount) }, { key: 'platform_fee', label: 'Platform fee', render: (s) => money(s.platform_fee) },
                 { key: 'adjustments', label: 'Adjust.', render: (s) => money(s.adjustments) }, { key: 'refunds', label: 'Refunds', render: (s) => money(s.refunds) },

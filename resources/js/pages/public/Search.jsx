@@ -3,8 +3,8 @@ import { Link, useSearchParams } from 'react-router-dom';
 import Icon from '../../components/icons';
 import SearchBar from '../../components/SearchBar';
 import { ProductCard, ShopCard, TechnicianCard } from '../../components/cards';
-import { Async, Button, CardGridSkeleton, Checkbox, Empty, Field, Input, Pagination, Select, Tabs } from '../../components/ui';
-import { useApi, useMeta } from '../../lib/hooks';
+import { Async, Button, CardGridSkeleton, Checkbox, Empty, Field, Input, LoadMore, Select, Tabs } from '../../components/ui';
+import { useApi, useMeta, usePaged } from '../../lib/hooks';
 import { get } from '../../lib/api';
 
 function NoResults({ q, data }) {
@@ -52,12 +52,12 @@ export default function Search() {
     const set = (patch) => {
         const next = new URLSearchParams(params);
         Object.entries(patch).forEach(([k, v]) => (v ? next.set(k, v) : next.delete(k)));
-        if (!('page' in patch)) next.delete('page');
+        next.delete('page');
         setParams(next);
     };
-    const query = Object.fromEntries([...params.entries()].filter(([k]) => k !== 'tab'));
+    const query = Object.fromEntries([...params.entries()].filter(([k]) => k !== 'tab' && k !== 'page'));
     const endpoint = { products: '/products', shops: '/shops', technicians: '/technicians' }[tab];
-    const res = useApi(endpoint, query);
+    const res = usePaged(endpoint, query);
     const activeFilters = ['category', 'brand_id', 'phone_model_id', 'area_id', 'min_price', 'max_price', 'availability', 'delivery'].filter((k) => params.get(k)).length;
 
     return (
@@ -89,7 +89,7 @@ export default function Search() {
                                 {tab === 'products' && <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4">{d.data.map((p) => <ProductCard key={p.id} product={p} />)}</div>}
                                 {tab === 'shops' && <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{d.data.map((s) => <ShopCard key={s.id} shop={s} />)}</div>}
                                 {tab === 'technicians' && <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{d.data.map((t) => <TechnicianCard key={t.id} tech={t} />)}</div>}
-                                <Pagination meta={d} onPage={(p) => set({ page: String(p) })} />
+                                <LoadMore state={res} noun={tab} />
                             </>
                         )}
                     </Async>

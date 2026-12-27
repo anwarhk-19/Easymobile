@@ -1,4 +1,4 @@
-import { Empty, Loading, ErrorState, Pagination } from './ui';
+import { Empty, Loading, ErrorState, LoadMore } from './ui';
 import Icon from './icons';
 
 /**
@@ -9,7 +9,7 @@ import Icon from './icons';
  *   and the rest become label/value rows. Pass `card(row)` to fully customise the phone card instead.
  * state: useApi() result holding a Laravel paginator (or a plain array).
  */
-export default function DataTable({ columns, state, onPage, empty = 'Nothing here yet.', emptyIcon = 'list', rowKey = 'id', onRowClick, card }) {
+export default function DataTable({ columns, state, empty = 'Nothing here yet.', emptyIcon = 'list', rowKey = 'id', onRowClick, card }) {
     if (state.loading && !state.data) return <Loading />;
     if (state.error) return <ErrorState error={state.error} onRetry={state.reload} />;
     const rows = Array.isArray(state.data) ? state.data : state.data?.data || [];
@@ -62,7 +62,7 @@ export default function DataTable({ columns, state, onPage, empty = 'Nothing her
                     </tbody>
                 </table>
             </div>
-            {!Array.isArray(state.data) && <Pagination meta={state.data} onPage={onPage} />}
+            {!Array.isArray(state.data) && state.loadMore && <LoadMore state={state} />}
         </>
     );
 }

@@ -1,16 +1,15 @@
 import { useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import Icon from '../../components/icons';
-import { Alert, Async, Badge, Button, Empty, Field, FileDrop, Input, PageHeader, Pagination, Section, Select, StatusBadge, Textarea } from '../../components/ui';
+import { Alert, Async, Badge, Button, Empty, Field, FileDrop, Input, PageHeader, LoadMore, Section, Select, StatusBadge, Textarea } from '../../components/ui';
 import { fetchPrivate, post } from '../../lib/api';
 import { useAuth } from '../../lib/auth';
-import { useAction, useApi, useForm, useMeta } from '../../lib/hooks';
+import { useAction, useApi, useForm, useMeta, usePaged } from '../../lib/hooks';
 import { useToast } from '../../lib/toast';
 import { dateTime, label } from '../../lib/format';
 
 export function Tickets() {
-    const [page, setPage] = useState(1);
-    const state = useApi('/tickets', { page });
+    const state = usePaged('/tickets', null);
     return (
         <div className="mx-auto max-w-3xl">
             <PageHeader title="Support & complaints" subtitle="We acknowledge every complaint within one business day." actions={<Button as={Link} to="/support/new"><Icon name="plus" className="h-4 w-4" />New complaint</Button>} />
@@ -21,7 +20,7 @@ export function Tickets() {
                             <div><p className="font-semibold text-slate-900">{t.subject}</p><p className="text-xs text-slate-400">{t.reference} · {label(t.category)} · {dateTime(t.created_at)}</p></div>
                             <StatusBadge status={t.status} />
                         </Link></li>
-                    ))}</ul><Pagination meta={d} onPage={setPage} /></>
+                    ))}</ul><LoadMore state={state} /></>
                 )}
             </Async>
         </div>
