@@ -4,15 +4,16 @@ import { Badge, StatusBadge, Stars } from './ui';
 import { money, time12 } from '../lib/format';
 
 const CAT_ICON = { smartphones: 'smartphone', chargers: 'plug', earphones: 'earbuds', headphones: 'headphones', 'mobile-covers': 'case', 'screen-protectors': 'shield', 'power-banks': 'battery', smartwatches: 'watch', cables: 'cable' };
-const HUES = ['from-brand-50 to-brand-100 text-brand-600', 'from-sky-50 to-sky-100 text-sky-600', 'from-amber-50 to-amber-100 text-amber-600', 'from-violet-50 to-violet-100 text-violet-600', 'from-rose-50 to-rose-100 text-rose-500'];
+
+const TINTS = ['text-brand-600', 'text-night-600', 'text-brand-700'];
 
 export function ProductImage({ product, className = 'aspect-square' }) {
     const url = product.primary_image?.url || product.images?.[0]?.url;
-    if (url) return <img src={url} alt={product.name} loading="lazy" className={`${className} w-full bg-white object-contain`} />;
-    const hue = HUES[(product.category_id || product.id || 0) % HUES.length];
+    if (url) return <img src={url} alt={product.name} loading="lazy" className={`${className} w-full object-contain mix-blend-multiply`} />;
+    const tint = TINTS[(product.category_id || product.id || 0) % TINTS.length];
     return (
-        <div className={`${className} flex w-full items-center justify-center bg-gradient-to-br ${hue}`} aria-hidden="true">
-            <Icon name={CAT_ICON[product.category?.slug] || 'box'} className="h-1/3 w-1/3" strokeWidth={1.3} />
+        <div className={`${className} photo-tile flex w-full items-center justify-center ${tint}`} aria-hidden="true">
+            <Icon name={CAT_ICON[product.category?.slug] || 'box'} className="h-1/3 w-1/3 opacity-80" strokeWidth={1.1} />
         </div>
     );
 }
@@ -23,23 +24,31 @@ export function Freshness({ freshness }) {
     return <span className={`inline-flex items-center gap-1 text-xs ${tone}`}><Icon name="clock" className="h-3.5 w-3.5" />{freshness.label}</span>;
 }
 
-export function ProductCard({ product }) {
+/** Short stock line for cards: a coloured dot and two words. The full "confirmed N hours ago" lives on the product page. */
+function StockDot({ product }) {
+    const map = { in_stock: ['bg-emerald-500', 'In stock'], on_order: ['bg-amber-500', 'On order'], out_of_stock: ['bg-slate-300', 'Out of stock'] };
+    const [dot, text] = map[product.availability] || map.in_stock;
+    const stale = product.availability === 'in_stock' && product.stock_freshness?.level === 'stale';
+    return <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-slate-500"><span className={`h-1.5 w-1.5 rounded-full ${stale ? 'bg-amber-500' : dot}`} />{stale ? 'Check stock' : text}</span>;
+}
+
+export function ProductCard({ product, className = '' }) {
     const discounted = product.discount_price && Number(product.discount_price) < Number(product.price);
+    const off = discounted ? Math.round((1 - product.discount_price / product.price) * 100) : 0;
     return (
-        <Link to={`/products/${product.slug}`} className="card lift pressable group flex flex-col overflow-hidden">
-            <div className="relative overflow-hidden">
-                <ProductImage product={product} className="zoom-on-hover aspect-[4/3]" />
-                {product.availability !== 'in_stock' && <span className="absolute left-2 top-2"><StatusBadge status={product.availability} /></span>}
-                {discounted && <span className="absolute right-2 top-2 rounded-full bg-night-900 px-2 py-0.5 text-[11px] font-bold text-brand-300 shadow-sm">{Math.round((1 - product.discount_price / product.price) * 100)}% off</span>}
+        <Link to={`/products/${product.slug}`} className={`pressable group flex flex-col ${className}`}>
+            <div className="photo-tile relative overflow-hidden rounded-[22px] shadow-[inset_0_0_0_1px_rgb(42_40_37/0.05)]">
+                <ProductImage product={product} className="zoom-on-hover aspect-square p-[12%]" />
+                {off > 0 && <span className="absolute left-2.5 top-2.5 rounded-md bg-night-900 px-1.5 py-0.5 text-[11px] font-semibold tabular text-brand-300">−{off}%</span>}
+                {product.availability === 'out_of_stock' && <span className="absolute inset-x-2.5 bottom-2.5 rounded-lg bg-white/85 py-1 text-center text-[11px] font-semibold text-slate-600 backdrop-blur">Out of stock</span>}
             </div>
-            <div className="flex flex-1 flex-col gap-1 p-3">
-                <p className="line-clamp-2 text-sm font-semibold leading-snug text-slate-900 group-hover:text-brand-700">{product.name}</p>
-                <p className="text-xs text-slate-500">{product.shop?.name}{product.shop?.area ? ` · ${product.shop.area.name}` : ''}</p>
-                <div className="mt-auto flex items-baseline gap-2 pt-1">
-                    <span className="tabular text-base font-extrabold text-slate-900">{money(product.effective_price)}</span>
-                    {discounted && <span className="text-xs text-slate-400 line-through">{money(product.price)}</span>}
+            <div className="flex flex-1 flex-col px-1 pt-2.5">
+                <p className="line-clamp-2 text-[13.5px] font-medium leading-snug text-slate-800 transition-colors group-hover:text-night-900 sm:text-sm">{product.name}</p>
+                <div className="mt-1 flex items-baseline gap-1.5">
+                    <span className="tabular text-[15px] font-semibold text-night-900">{money(product.effective_price)}</span>
+                    {discounted && <span className="tabular text-xs text-slate-400 line-through">{money(product.price)}</span>}
                 </div>
-                <Freshness freshness={product.stock_freshness} />
+                <div className="mt-1"><StockDot product={product} /></div>
             </div>
         </Link>
     );
@@ -48,7 +57,7 @@ export function ProductCard({ product }) {
 export function ShopCard({ shop }) {
     return (
         <Link to={`/shops/${shop.slug}`} className="card lift pressable flex gap-3 p-4">
-            <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-brand-50 text-lg font-extrabold text-brand-700">
+            <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-night-900 text-lg font-semibold text-brand-300">
                 {shop.logo_url ? <img src={shop.logo_url} alt="" className="h-full w-full object-cover" /> : shop.name.split(' ').map((w) => w[0]).slice(0, 2).join('')}
             </div>
             <div className="min-w-0 flex-1">
@@ -69,10 +78,10 @@ export function ShopCard({ shop }) {
 
 export function TechnicianCard({ tech }) {
     return (
-        <Link to={`/technicians/${tech.slug}`} className="card flex flex-col gap-3 p-4 transition hover:border-brand-500/50 hover:shadow-md">
+        <Link to={`/technicians/${tech.slug}`} className="card lift pressable flex flex-col gap-3 p-4">
             <div className="flex items-center gap-3">
-                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-accent-100 text-accent-600">
-                    {tech.photo_url ? <img src={tech.photo_url} alt="" className="h-full w-full rounded-full object-cover" /> : <Icon name="wrench" />}
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-night-900 text-brand-300">
+                    {tech.photo_url ? <img src={tech.photo_url} alt="" className="h-full w-full rounded-2xl object-cover" /> : <Icon name="wrench" />}
                 </div>
                 <div className="min-w-0">
                     <p className="truncate font-bold text-slate-900">{tech.name}</p>

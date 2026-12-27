@@ -86,7 +86,7 @@ export default function Search() {
                     <Async state={res} skeleton={<CardGridSkeleton />}>
                         {(d) => d.data.length === 0 ? <NoResults q={q} data={d} /> : (
                             <>
-                                {tab === 'products' && <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4">{d.data.map((p) => <ProductCard key={p.id} product={p} />)}</div>}
+                                {tab === 'products' && <div className="grid grid-cols-2 gap-x-3 gap-y-7 sm:grid-cols-3 xl:grid-cols-4">{d.data.map((p) => <ProductCard key={p.id} product={p} />)}</div>}
                                 {tab === 'shops' && <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{d.data.map((s) => <ShopCard key={s.id} shop={s} />)}</div>}
                                 {tab === 'technicians' && <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{d.data.map((t) => <TechnicianCard key={t.id} tech={t} />)}</div>}
                                 <LoadMore state={res} noun={tab} />

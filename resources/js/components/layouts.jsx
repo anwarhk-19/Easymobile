@@ -17,8 +17,8 @@ function RouteFade({ children }) {
 export function Logo({ light }) {
     return (
         <Link to="/" className="flex items-center gap-2" aria-label="Bhatkal Mobile Hub home">
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-night-700 to-night-950 text-brand-300 ring-1 ring-brand-500/30 shadow-sm"><Icon name="smartphone" className="h-5 w-5" strokeWidth={2} /></span>
-            <span className={`text-[17px] font-extrabold leading-tight tracking-tight ${light ? 'text-white' : 'text-slate-900'}`}>Bhatkal<span className="text-brand-600"> Mobile Hub</span></span>
+            <span className="flex h-9 w-9 items-center justify-center rounded-[11px] bg-gradient-to-br from-night-700 to-night-950 text-brand-300 ring-1 ring-brand-500/30 shadow-sm"><Icon name="smartphone" className="h-5 w-5" strokeWidth={2} /></span>
+            <span className={`text-[17px] font-semibold leading-tight tracking-[-0.03em] ${light ? 'text-white' : 'text-night-900'}`}>Bhatkal<span className="font-display text-[19px] italic tracking-normal text-brand-600"> Mobile Hub</span></span>
         </Link>
     );
 }
@@ -60,37 +60,43 @@ export function PublicLayout() {
 
     return (
         <div className="min-h-screen pb-20 md:pb-0">
-            <header className="sticky top-0 z-30 border-b border-slate-200/70 bg-white/90 backdrop-blur">
+            <header className="sticky top-0 z-30 border-b border-black/[0.06] bg-paper/80 backdrop-blur-xl backdrop-saturate-150">
                 <div {...(!showSearch && { inert: '', 'aria-hidden': true })}
-                    className={`absolute inset-x-0 top-full border-b border-slate-200/70 bg-white/95 shadow-[0_8px_16px_-12px_rgb(15_23_42/0.25)] backdrop-blur transition-[transform,opacity] duration-200 [transition-timing-function:var(--ease-out)] ${showSearch ? 'translate-y-0 opacity-100' : 'pointer-events-none -translate-y-2 opacity-0'}`}>
+                    className={`absolute inset-x-0 top-full border-b border-black/[0.06] bg-paper/90 backdrop-saturate-150 shadow-[0_8px_16px_-12px_rgb(15_23_42/0.25)] backdrop-blur transition-[transform,opacity] duration-200 [transition-timing-function:var(--ease-out)] ${showSearch ? 'translate-y-0 opacity-100' : 'pointer-events-none -translate-y-2 opacity-0'}`}>
                     <div className="mx-auto max-w-3xl px-4 py-2"><SearchBar key={loc.pathname} compact /></div>
                 </div>
-                <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4">
-                    <Logo />
-                    <nav className="hidden items-center gap-1 text-sm font-semibold text-slate-600 md:flex">
-                        {[['/search', 'Products'], ['/shops', 'Shops'], ['/repairs', 'Repairs']].map(([to, t]) => (
-                            <NavLink key={to} to={to} className={({ isActive }) => `rounded-lg px-3 py-2 hover:bg-slate-100 ${isActive ? 'text-night-900 underline decoration-brand-500 decoration-2 underline-offset-[10px]' : ''}`}>{t}</NavLink>
-                        ))}
-                    </nav>
+                <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
+                    <div className="flex items-center gap-8">
+                        <Logo />
+                        <nav className="hidden items-center gap-0.5 rounded-full bg-black/[0.04] p-1 text-sm font-medium text-slate-600 md:flex">
+                            {[['/search', 'Products'], ['/shops', 'Shops'], ['/repairs', 'Repairs']].map(([to, t]) => (
+                                <NavLink key={to} to={to} className={({ isActive }) => `rounded-full px-3.5 py-1.5 transition-colors duration-150 ${isActive ? 'bg-white text-night-900 shadow-[0_1px_2px_rgb(0_0_0/0.08)]' : 'hover:text-night-900'}`}>{t}</NavLink>
+                            ))}
+                        </nav>
+                    </div>
                     <div className="flex items-center gap-1">
                         <NotificationBell />
                         {user ? (
                             <Link to={user.role === 'customer' ? '/account' : homeFor(user.role)} className="hidden items-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100 md:flex"><Icon name="user" className="h-4 w-4" />{user.role === 'customer' ? user.name.split(' ')[0] : `${label(user.role)} portal`}</Link>
                         ) : (
-                            <Link to="/login" className="hidden pressable rounded-xl bg-night-900 px-4 py-2 text-sm font-semibold text-brand-200 hover:bg-night-700 md:block">Sign in</Link>
+                            <Link to="/login" className="hidden pressable rounded-full bg-night-900 px-4 py-2 text-sm font-medium text-brand-200 hover:bg-night-700 md:block">Sign in</Link>
                         )}
                     </div>
                 </div>
             </header>
-            <main className="mx-auto max-w-6xl px-4 py-5"><RouteFade><Outlet /></RouteFade></main>
-            <footer className="mt-10 hidden border-t border-slate-200 bg-white md:block">
-                <div className="mx-auto grid max-w-6xl gap-6 px-4 py-8 text-sm text-slate-600 md:grid-cols-4">
-                    <div className="md:col-span-2"><Logo /><p className="mt-3 max-w-sm">The local marketplace for mobile phones, accessories and repairs in {meta?.settings?.default_city || 'Bhatkal'}. Compare shops, check stock and book trusted technicians.</p></div>
-                    <div className="space-y-2"><p className="font-semibold text-slate-900">For business</p><Link to="/login?role=merchant" className="block hover:text-brand-700">List your mobile shop</Link><Link to="/login?role=technician" className="block hover:text-brand-700">Join as a technician</Link><Link to="/staff" className="block hover:text-brand-700">Staff sign in</Link></div>
-                    <div className="space-y-2"><p className="font-semibold text-slate-900">Help</p><Link to="/app" className="block font-semibold text-brand-700 hover:text-brand-800">Get the Android app</Link><Link to="/track" className="block hover:text-brand-700">Track an order</Link><Link to="/support" className="block hover:text-brand-700">Support & complaints</Link>{meta?.settings?.support_email && <a className="block hover:text-brand-700" href={`mailto:${meta.settings.support_email}`}>{meta.settings.support_email}</a>}</div>
+            <main className="mx-auto max-w-7xl px-4 py-5 sm:px-6"><RouteFade><Outlet /></RouteFade></main>
+            <footer className="mt-16 hidden border-t border-black/[0.06] md:block">
+                <div className="mx-auto flex max-w-7xl flex-wrap items-start justify-between gap-10 px-6 py-10 text-sm text-slate-600">
+                    <div className="max-w-xs"><Logo /><p className="mt-3 leading-relaxed">Phones, accessories and repairs from local shops in {meta?.settings?.default_city || 'Bhatkal'}.</p></div>
+                    <div className="flex gap-16">
+                        <div className="space-y-2.5"><p className="eyebrow text-slate-400">Shop</p><Link to="/search" className="block hover:text-night-900">All products</Link><Link to="/repairs" className="block hover:text-night-900">Repairs</Link><Link to="/track" className="block hover:text-night-900">Track an order</Link><Link to="/app" className="block font-medium text-brand-700 hover:text-brand-800">Android app</Link></div>
+                        <div className="space-y-2.5"><p className="eyebrow text-slate-400">Business</p><Link to="/login?role=merchant" className="block hover:text-night-900">List your shop</Link><Link to="/login?role=technician" className="block hover:text-night-900">Join as a technician</Link><Link to="/staff" className="block hover:text-night-900">Staff sign in</Link></div>
+                        <div className="space-y-2.5"><p className="eyebrow text-slate-400">Help</p><Link to="/support" className="block hover:text-night-900">Support &amp; complaints</Link>{meta?.settings?.support_email && <a className="block hover:text-night-900" href={`mailto:${meta.settings.support_email}`}>{meta.settings.support_email}</a>}</div>
+                    </div>
                 </div>
+                <div className="mx-auto max-w-7xl border-t border-black/[0.05] px-6 py-4 text-xs text-slate-400">© {new Date().getFullYear()} Bhatkal Mobile Hub</div>
             </footer>
-            <nav className="fixed inset-x-0 bottom-0 z-30 flex border-t border-slate-200 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden [&>a]:flex-1" aria-label="Main">
+            <nav className="fixed inset-x-0 bottom-0 z-30 flex border-t border-black/[0.06] bg-paper/85 backdrop-saturate-150 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden [&>a]:flex-1" aria-label="Main">
                 {nav.map(([to, icon, t]) => (
                     <NavLink key={t} to={to} end={to === '/'} className={({ isActive }) => `pressable group flex flex-col items-center gap-0.5 py-1.5 text-[11px] font-semibold ${isActive ? 'text-night-900' : 'text-slate-500'}`}>
                         {({ isActive }) => (<>

@@ -64,11 +64,11 @@ export default function ProductDetail() {
                             </div>
                             <div>
                                 {product.brand && <p className="text-sm font-semibold text-brand-700">{product.brand.name}</p>}
-                                <h1 className="mt-1 text-2xl font-extrabold leading-tight text-slate-900">{product.name}</h1>
-                                <div className="mt-2"><Stars value={product.rating_avg} count={product.rating_count} /></div>
+                                <h1 className="mt-1 text-[26px] font-semibold leading-[1.1] tracking-[-0.03em] text-night-900 sm:text-[32px]">{product.name}</h1>
+                                {product.rating_count > 0 && <div className="mt-2"><Stars value={product.rating_avg} count={product.rating_count} /></div>}
                                 <div className="mt-4 flex items-baseline gap-3">
-                                    <span className="text-3xl font-extrabold text-slate-900">{money(product.effective_price)}</span>
-                                    {discounted && <><span className="text-lg text-slate-400 line-through">{money(product.price)}</span><Badge tone="amber">{Math.round((1 - product.discount_price / product.price) * 100)}% off</Badge></>}
+                                    <span className="tabular text-[34px] font-semibold tracking-[-0.03em] text-night-900">{money(product.effective_price)}</span>
+                                    {discounted && <><span className="text-lg text-slate-400 line-through">{money(product.price)}</span><span className="rounded-md bg-night-900 px-1.5 py-0.5 text-xs font-semibold tabular text-brand-300">−{Math.round((1 - product.discount_price / product.price) * 100)}%</span></>}
                                 </div>
                                 <div className="mt-3 flex flex-wrap items-center gap-3"><StatusBadge status={product.availability} />{product.stock_quantity > 0 && product.stock_quantity <= 5 && <span className="text-sm font-medium text-amber-700">Only {product.stock_quantity} left</span>}<Freshness freshness={product.stock_freshness} /></div>
 
@@ -100,11 +100,11 @@ export default function ProductDetail() {
                             </Section>
                         )}
                         <div className="mt-6 grid gap-4 md:grid-cols-2">
-                            <Section title={<Link to={`/shops/${shop.slug}`} className="hover:text-brand-700">Sold by {shop.name} →</Link>} action={<Stars value={shop.rating_avg} count={shop.rating_count} size="h-3.5 w-3.5" />}><ShopInfo shop={shop} /></Section>
+                            <Section title={<Link to={`/shops/${shop.slug}`} className="hover:text-brand-700">Sold by {shop.name} →</Link>} action={shop.rating_count > 0 ? <Stars value={shop.rating_avg} count={shop.rating_count} size="h-3.5 w-3.5" /> : null}><ShopInfo shop={shop} /></Section>
                             <Section title="Reviews"><ReviewList reviews={reviews} /></Section>
                         </div>
 
-                        {related.length > 0 && <div className="mt-8"><h2 className="mb-3 text-lg font-extrabold text-slate-900">Similar products</h2><div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">{related.map((p) => <ProductCard key={p.id} product={p} />)}</div></div>}
+                        {related.length > 0 && <div className="mt-8"><h2 className="mb-4 text-2xl font-semibold tracking-tight text-night-900">Similar <span className="font-display italic font-normal">products</span></h2><div className="grid grid-cols-2 gap-x-3 gap-y-7 sm:grid-cols-3 lg:grid-cols-6">{related.map((p) => <ProductCard key={p.id} product={p} />)}</div></div>}
 
                         <div className="fixed inset-x-0 bottom-16 z-20 flex gap-2 border-t border-slate-200 bg-white p-3 md:hidden">
                             <WhatsAppButton href={whatsapp_link} className="!px-3"><span className="sr-only">WhatsApp</span></WhatsAppButton>

@@ -17,6 +17,7 @@ const P = {
     android: 'M7 10v6a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1v-6M7 10a5 5 0 0 1 10 0M7 10h10M9.5 7.5h.01M14.5 7.5h.01M8 4l1.5 2M16 4l-1.5 2M10 17v3M14 17v3',
     plus: 'M12 5v14M5 12h14',
     chevron: 'M9 6l6 6-6 6',
+    'arrow-right': 'M5 12h14m-5-5 5 5-5 5',
     back: 'M15 6l-6 6 6 6',
     menu: 'M4 7h16M4 12h16M4 17h16',
     chart: 'M4 20V10m6 10V4m6 16v-7m4 7H3',

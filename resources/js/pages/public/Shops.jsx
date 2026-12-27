@@ -61,7 +61,7 @@ export function ShopDetail() {
                             <Tabs value={cat} onChange={(c) => { setCat(c); }} tabs={[['', 'All'], ...categories.map((c) => [c.slug, c.name])]} className="mb-4" />
                             <Async state={products} skeleton={<CardGridSkeleton count={6} />}>
                                 {(d) => d.data.length === 0 ? <Empty title="No products listed yet">Contact the shop directly — they may have what you need.</Empty> : (
-                                    <><div className="grid grid-cols-2 gap-3 sm:grid-cols-3">{d.data.map((p) => <ProductCard key={p.id} product={p} />)}</div><LoadMore state={products} noun="products" /></>
+                                    <><div className="grid grid-cols-2 gap-x-3 gap-y-7 sm:grid-cols-3 lg:grid-cols-4">{d.data.map((p) => <ProductCard key={p.id} product={p} />)}</div><LoadMore state={products} noun="products" /></>
                                 )}
                             </Async>
                         </div>
