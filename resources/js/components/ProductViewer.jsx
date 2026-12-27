@@ -93,12 +93,12 @@ export default function ProductViewer({ product }) {
             <div ref={stage} className="relative select-none [perspective:1000px]" style={{ touchAction: spin ? 'none' : 'pan-y' }}
                 onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={() => { drag.current = null; resetTilt(); }}
                 onPointerLeave={() => { if (!drag.current) resetTilt(); }}>
-                <div ref={card} className="card relative overflow-hidden will-change-transform [transform-style:preserve-3d]">
+                <div ref={card} className="photo-tile relative overflow-hidden rounded-[28px] shadow-[inset_0_0_0_1px_rgb(42_40_37/0.05)] will-change-transform [transform-style:preserve-3d]">
                     {current_ ? (
                         <img key={spin ? 'spin' : current_.id} src={current_.url} alt={product.name} draggable={false}
-                            className={`aspect-[4/3] max-h-[42vh] w-full bg-white object-contain md:aspect-square md:max-h-none ${spin ? '' : 'anim-fade'}`} />
+                            className={`aspect-[4/3] max-h-[46vh] w-full object-contain p-[8%] mix-blend-multiply md:aspect-square md:max-h-none ${spin ? '' : 'anim-fade'}`} />
                     ) : (
-                        <ProductImage product={product} className="aspect-[4/3] max-h-[42vh] md:aspect-square md:max-h-none" />
+                        <ProductImage product={product} className="aspect-[4/3] max-h-[46vh] md:aspect-square md:max-h-none" />
                     )}
                     <div ref={glare} className="pointer-events-none absolute inset-0 opacity-0 mix-blend-soft-light" aria-hidden="true" />
                     {/* Soft floor shadow sells the depth. */}

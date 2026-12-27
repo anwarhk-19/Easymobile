@@ -168,11 +168,29 @@
     .tabular { font-variant-numeric: tabular-nums; }
 }
 
+/* ------------------------------------------------------------------
+   Scroll reveal: sections and cards glide up as they enter the screen.
+   Driven by the scroll position itself (no JavaScript, runs off the main
+   thread). Browsers without scroll timelines simply show everything.
+   Only on elements that never contain dialogs (a transform mid-animation
+   would trap fixed-position children).
+   ------------------------------------------------------------------ */
+@keyframes reveal-up { from { opacity: 0; transform: translateY(28px) scale(0.985); } }
+@keyframes reveal-fade { from { opacity: 0; } }
+@supports (animation-timeline: view()) {
+    .reveal { animation: reveal-up linear both; animation-timeline: view(); animation-range: entry 0% entry 55%; }
+    .reveal-soft { animation: reveal-fade linear both; animation-timeline: view(); animation-range: entry 0% entry 60%; }
+    /* Parallax drift for decorative layers inside a section. */
+    @keyframes drift { from { transform: translateY(-6%); } to { transform: translateY(6%); } }
+    .drift { animation: drift linear both; animation-timeline: view(); }
+}
+
 /* Reduced motion: keep fades that help comprehension, drop movement. */
 @media (prefers-reduced-motion: reduce) {
     .anim-enter, .stagger > * { animation: fade-in 150ms ease backwards !important; }
     .modal-panel, .modal-overlay[data-closing] .modal-panel { animation: fade-in 150ms ease both !important; }
     .pressable:active:not(:disabled), .lift:hover, .group:hover .zoom-on-hover { transform: none !important; }
     .pulse-ring, .skeleton::after { animation: none !important; }
+    .reveal, .reveal-soft, .drift { animation: none !important; }
     .toast, .toast[data-leaving] { transform: none !important; }
 }

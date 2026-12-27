@@ -38,7 +38,7 @@ export function PublicLayout() {
     const { user } = useAuth();
     const meta = useMeta();
     const loc = useLocation();
-    useEffect(() => { window.scrollTo(0, 0); }, [loc.pathname]);
+    useEffect(() => { window.scrollTo({ top: 0, behavior: 'instant' }); }, [loc.pathname]); // jump, don't glide, on page change
     // After scrolling past the top of the page, a compact search bar slides in under the header
     // (not on pages that already have their own search box at the top).
     const [scrolled, setScrolled] = useState(false);

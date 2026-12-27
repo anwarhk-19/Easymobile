@@ -36,7 +36,7 @@ export function ProductCard({ product, className = '' }) {
     const discounted = product.discount_price && Number(product.discount_price) < Number(product.price);
     const off = discounted ? Math.round((1 - product.discount_price / product.price) * 100) : 0;
     return (
-        <Link to={`/products/${product.slug}`} className={`pressable group flex flex-col ${className}`}>
+        <Link to={`/products/${product.slug}`} className={`reveal pressable group flex flex-col ${className}`}>
             <div className="photo-tile relative overflow-hidden rounded-[22px] shadow-[inset_0_0_0_1px_rgb(42_40_37/0.05)]">
                 <ProductImage product={product} className="zoom-on-hover aspect-square p-[12%]" />
                 {off > 0 && <span className="absolute left-2.5 top-2.5 rounded-md bg-night-900 px-1.5 py-0.5 text-[11px] font-semibold tabular text-brand-300">−{off}%</span>}
@@ -97,6 +97,32 @@ export function TechnicianCard({ tech }) {
                 {tech.pickup_available && <span className="inline-flex items-center gap-1"><Icon name="truck" className="h-3.5 w-3.5" />Pickup & drop</span>}
                 <span className="inline-flex items-center gap-1"><Icon name="shield" className="h-3.5 w-3.5" />{tech.default_warranty_days}-day warranty</span>
                 {tech.opens_at && <span className="inline-flex items-center gap-1"><Icon name="clock" className="h-3.5 w-3.5" />{time12(tech.opens_at)}–{time12(tech.closes_at)}</span>}
+            </div>
+        </Link>
+    );
+}
+
+/** With a single shop on the platform a "Featured shops" grid of one looks empty: show it as a spotlight. */
+export function ShopSpotlight({ shop }) {
+    return (
+        <Link to={`/shops/${shop.slug}`} className="reveal pressable surface-night grain group relative grid overflow-hidden rounded-[28px] p-6 text-white sm:grid-cols-[1fr_auto] sm:items-center sm:gap-8 sm:p-8">
+            <div className="flex items-center gap-4">
+                <span className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-white/5 text-xl font-semibold text-brand-300 ring-1 ring-brand-400/30">
+                    {shop.logo_url ? <img src={shop.logo_url} alt="" className="h-full w-full object-cover" /> : shop.name.split(' ').map((w) => w[0]).slice(0, 2).join('')}
+                </span>
+                <div className="min-w-0">
+                    <p className="eyebrow text-brand-300/90">Shop spotlight</p>
+                    <p className="mt-1 text-2xl font-semibold tracking-tight">{shop.name}</p>
+                    <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-white/60">
+                        <span className="inline-flex items-center gap-1"><Icon name="pin" className="h-3.5 w-3.5" />{shop.area?.name}</span>
+                        {shop.is_open_now !== null && <span className="inline-flex items-center gap-1.5"><span className={`h-1.5 w-1.5 rounded-full ${shop.is_open_now ? 'bg-emerald-400' : 'bg-white/30'}`} />{shop.is_open_now ? 'Open now' : 'Closed now'}</span>}
+                        {shop.delivery_available && <span className="inline-flex items-center gap-1"><Icon name="truck" className="h-3.5 w-3.5" />Delivers</span>}
+                    </p>
+                </div>
+            </div>
+            <div className="mt-5 flex items-center gap-6 sm:mt-0">
+                {shop.products_count !== undefined && <p><span className="block text-3xl font-semibold tabular text-brand-200">{shop.products_count}</span><span className="text-xs text-white/50">products listed</span></p>}
+                <span className="ml-auto inline-flex items-center gap-1.5 rounded-full bg-brand-400 px-4 py-2.5 text-sm font-semibold text-night-950 transition-colors group-hover:bg-brand-300">Visit shop<Icon name="arrow-right" className="h-4 w-4" /></span>
             </div>
         </Link>
     );

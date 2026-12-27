@@ -4,7 +4,7 @@ import { inApp } from '../../lib/platform';
 import { BASE } from '../../lib/api';
 import Icon from '../../components/icons';
 import SearchBar from '../../components/SearchBar';
-import { ProductCard, ShopCard, TechnicianCard } from '../../components/cards';
+import { ProductCard, ShopCard, ShopSpotlight, TechnicianCard } from '../../components/cards';
 import { Async, Skeleton } from '../../components/ui';
 import { useApi, useMeta } from '../../lib/hooks';
 
@@ -15,7 +15,7 @@ const QUICK = ['iPhone 16 cover', 'Fast charger', 'Tempered glass', 'Earbuds', '
 function Section({ eyebrow, title, to, cta = 'See all', children, className = 'mt-14' }) {
     return (
         <section className={className}>
-            <div className="mb-5 flex items-end justify-between gap-4">
+            <div className="reveal mb-5 flex items-end justify-between gap-4">
                 <div>
                     {eyebrow && <p className="eyebrow mb-1.5">{eyebrow}</p>}
                     <h2 className="text-[26px] font-semibold leading-[1.1] tracking-[-0.025em] text-night-900 sm:text-3xl">{title}</h2>
@@ -29,32 +29,6 @@ function Section({ eyebrow, title, to, cta = 'See all', children, className = 'm
 
 function GridSkeleton() {
     return <div className="mt-14 grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-3 lg:grid-cols-5">{Array.from({ length: 10 }, (_, i) => <div key={i}><Skeleton className="aspect-square rounded-[22px]" /><Skeleton className="mt-3 h-3.5 w-4/5" /><Skeleton className="mt-2 h-3.5 w-1/3" /></div>)}</div>;
-}
-
-/** With a single shop on the platform a "Featured shops" grid of one looks empty: show it as a spotlight. */
-function ShopSpotlight({ shop }) {
-    return (
-        <Link to={`/shops/${shop.slug}`} className="pressable surface-night grain group relative grid overflow-hidden rounded-[28px] p-6 text-white sm:grid-cols-[1fr_auto] sm:items-center sm:gap-8 sm:p-8">
-            <div className="flex items-center gap-4">
-                <span className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-white/5 text-xl font-semibold text-brand-300 ring-1 ring-brand-400/30">
-                    {shop.logo_url ? <img src={shop.logo_url} alt="" className="h-full w-full object-cover" /> : shop.name.split(' ').map((w) => w[0]).slice(0, 2).join('')}
-                </span>
-                <div className="min-w-0">
-                    <p className="eyebrow text-brand-300/90">Shop spotlight</p>
-                    <p className="mt-1 text-2xl font-semibold tracking-tight">{shop.name}</p>
-                    <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-white/60">
-                        <span className="inline-flex items-center gap-1"><Icon name="pin" className="h-3.5 w-3.5" />{shop.area?.name}</span>
-                        {shop.is_open_now !== null && <span className="inline-flex items-center gap-1.5"><span className={`h-1.5 w-1.5 rounded-full ${shop.is_open_now ? 'bg-emerald-400' : 'bg-white/30'}`} />{shop.is_open_now ? 'Open now' : 'Closed now'}</span>}
-                        {shop.delivery_available && <span className="inline-flex items-center gap-1"><Icon name="truck" className="h-3.5 w-3.5" />Delivers</span>}
-                    </p>
-                </div>
-            </div>
-            <div className="mt-5 flex items-center gap-6 sm:mt-0">
-                {shop.products_count !== undefined && <p><span className="block text-3xl font-semibold tabular text-brand-200">{shop.products_count}</span><span className="text-xs text-white/50">products listed</span></p>}
-                <span className="ml-auto inline-flex items-center gap-1.5 rounded-full bg-brand-400 px-4 py-2.5 text-sm font-semibold text-night-950 transition-colors group-hover:bg-brand-300">Visit shop<Icon name="arrow-right" className="h-4 w-4" /></span>
-            </div>
-        </Link>
-    );
 }
 
 export default function Home() {
@@ -123,7 +97,7 @@ export default function Home() {
             </div>
 
             {/* Trust strip */}
-            <ul className="mt-3 grid grid-cols-3 gap-px overflow-hidden rounded-2xl bg-slate-200/70 text-sm">
+            <ul className="reveal-soft mt-3 grid grid-cols-3 gap-px overflow-hidden rounded-2xl bg-slate-200/70 text-sm">
                 {[['store', 'Live stock from local shops', 'Know before you go'], ['rupee', 'Pay on pickup or delivery', 'Nothing to pay online'], ['truck', `Delivery across ${city}`, 'Or collect from the shop']].map(([ic, t, s]) => (
                     <li key={t} className="flex flex-col items-center gap-1.5 bg-paper px-2 py-3 text-center sm:flex-row sm:justify-center sm:gap-3 sm:px-4 sm:text-left">
                         <Icon name={ic} className="h-5 w-5 shrink-0 text-brand-600" />
@@ -162,7 +136,7 @@ export default function Home() {
                         )}
 
                         <Section eyebrow="Repairs" title={<>Fix it, <span className="font-display italic font-normal">don’t replace it</span></>} to="/repairs" cta="All repairs">
-                            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
+                            <div className="reveal grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
                                 {d.repair_categories.map((c) => (
                                     <Link key={c.id} to={`/repairs?category=${c.slug}`} className="pressable group flex items-center gap-3 rounded-2xl bg-white p-3 shadow-[0_0_0_1px_rgb(42_40_37/0.06)] hover:shadow-[0_0_0_1px_rgb(196_154_53/0.6)]">
                                         <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-paper text-brand-700 transition-colors group-hover:bg-night-900 group-hover:text-brand-300"><Icon name={c.icon} className="h-5 w-5" /></span>
