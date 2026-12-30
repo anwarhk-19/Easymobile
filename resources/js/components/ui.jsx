@@ -72,9 +72,9 @@ export function ErrorState({ error, onRetry }) {
 
 export function Empty({ icon = 'box', title, children, action }) {
     return (
-        <div className="card flex flex-col items-center gap-2 px-6 py-12 text-center">
-            <div className="mb-1 rounded-2xl bg-brand-50 p-3.5 text-brand-600"><Icon name={icon} className="h-7 w-7" /></div>
-            <p className="font-semibold text-slate-900">{title}</p>
+        <div className="anim-fade flex flex-col items-center gap-2 rounded-3xl border border-dashed border-black/[0.12] px-6 py-14 text-center">
+            <div className="mb-2 flex h-14 w-14 items-center justify-center rounded-2xl bg-night-900 text-brand-300"><Icon name={icon} className="h-6 w-6" /></div>
+            <p className="text-lg font-semibold tracking-tight text-night-900">{title}</p>
             {children && <div className="max-w-md text-sm text-slate-500">{children}</div>}
             {action && <div className="mt-3">{action}</div>}
         </div>

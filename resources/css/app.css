@@ -59,8 +59,8 @@
     .card { @apply rounded-2xl bg-white shadow-[0_0_0_1px_rgb(42_40_37/0.06),0_1px_2px_rgb(42_40_37/0.04)]; }
     .input { @apply block w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-[15px] text-slate-900 placeholder:text-slate-400 transition focus:border-brand-500 focus:ring-4 focus:ring-brand-100 focus:outline-none disabled:bg-slate-100; }
     .label { @apply mb-1.5 block text-sm font-medium text-slate-700; }
-    .chip { @apply inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-sm font-medium text-slate-700 transition hover:border-brand-500 hover:text-brand-700; }
-    .chip-active { @apply border-night-900 bg-night-900 text-brand-200 hover:border-night-900 hover:text-brand-100; }
+    .chip { @apply inline-flex min-h-10 items-center gap-1.5 whitespace-nowrap rounded-full bg-white px-4 py-2 text-sm font-medium text-slate-700 shadow-[0_0_0_1px_rgb(42_40_37/0.1)] transition-colors hover:text-night-900 hover:shadow-[0_0_0_1px_rgb(42_40_37/0.25)]; }
+    .chip-active { @apply bg-night-900 text-brand-200 shadow-none hover:text-brand-100 hover:shadow-none; }
     .table-wrap { @apply overflow-x-auto; }
     .table-wrap table { @apply w-full text-left text-sm; }
     .table-wrap th { @apply whitespace-nowrap border-b border-slate-200 bg-slate-50 px-4 py-3 text-xs font-semibold uppercase tracking-wide text-slate-500; }
@@ -152,8 +152,9 @@
     .font-display { font-family: var(--font-display); font-weight: 400; letter-spacing: -0.01em; }
     /* Very fine film grain on dark surfaces, so they don't look like flat plastic. */
     .grain { position: relative; isolation: isolate; }
-    .grain::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit; opacity: 0.18; mix-blend-mode: overlay;
-        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+    /* Matte black material: lit micro-roughness (noise run through a diffuse light), so dark surfaces read as a real finish. */
+    .grain::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit; opacity: 0.32; mix-blend-mode: soft-light;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='r'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='3' seed='3' stitchTiles='stitch'/%3E%3CfeDiffuseLighting lighting-color='%23ffffff' surfaceScale='1.4'%3E%3CfeDistantLight azimuth='225' elevation='50'/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23r)'/%3E%3C/svg%3E"); }
     /* Product photo tile: warm neutral, the image floats on it. */
     .photo-tile { background: radial-gradient(90% 80% at 50% 35%, #ffffff 0%, #f1efea 70%); }
     .eyebrow { @apply text-xs font-semibold tracking-[0.14em] text-brand-700 uppercase; }
@@ -176,18 +177,44 @@
     .hallmark-stamp { transform: rotate(-8deg); animation: stamp 520ms var(--ease-out) 200ms backwards; filter: drop-shadow(0 1px 0 rgb(0 0 0 / 0.35)); }
     /* Segmented strip, like "BIS | 22K916 | HUID" punched into metal. */
     .hallmark-strip { display: inline-flex; flex-wrap: wrap; align-items: stretch; border-radius: 0.5rem; overflow: hidden;
-        background: linear-gradient(180deg, #fbf6e6, #f3e6bf); color: #654d17;
+        color: #5a4413;
         box-shadow: inset 0 0 0 1px rgb(166 127 36 / 0.45), inset 0 1px 0 rgb(255 255 255 / 0.7), 0 1px 2px rgb(63 48 17 / 0.12);
         font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; font-variant-numeric: tabular-nums; }
     .hallmark-strip > li { display: inline-flex; align-items: center; gap: 0.375rem; padding: 0.4rem 0.65rem; min-height: 2rem; }
     .hallmark-strip > li + li { box-shadow: inset 1px 0 0 rgb(166 127 36 / 0.4); }
     .hallmark-strip-mark { background: #121212; color: #d4ad4e; }
-    .hallmark-strip-dark { background: linear-gradient(180deg, rgb(255 255 255 / 0.06), rgb(255 255 255 / 0.02)); color: #e0c375; box-shadow: inset 0 0 0 1px rgb(212 173 78 / 0.4); }
+    .hallmark-strip-dark { background-image: linear-gradient(180deg, rgb(255 255 255 / 0.06), rgb(255 255 255 / 0.02)); color: #e0c375; box-shadow: inset 0 0 0 1px rgb(212 173 78 / 0.4); }
     .hallmark-strip-dark > li + li { box-shadow: inset 1px 0 0 rgb(212 173 78 / 0.3); }
     .hallmark-strip-dark .hallmark-strip-mark { background: #d4ad4e; color: #121212; }
     /* Fluid display sizes (scale smoothly between phone and desktop). */
     .text-display { font-size: clamp(2.5rem, 1.6rem + 4.2vw, 4.25rem); line-height: 0.98; letter-spacing: -0.04em; }
     .text-title { font-size: clamp(1.625rem, 1.3rem + 1.2vw, 2.125rem); line-height: 1.08; letter-spacing: -0.028em; }
+}
+
+/* ------------------------------------------------------------------
+   Materials (PBR-style): brushed gold, matte black and a specular
+   highlight that follows the pointer. Textures are tiny inline SVG noise
+   (no image downloads); the highlight only runs on mouse/trackpad.
+   ------------------------------------------------------------------ */
+@layer components {
+    /* Brushed gold: fine horizontal streaks (anisotropic noise) + bevel light. */
+    .pbr-gold {
+        background-image:
+            linear-gradient(180deg, rgb(255 255 255 / 0.55), rgb(255 255 255 / 0) 45%, rgb(120 90 20 / 0.10)),
+            url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='60'%3E%3Cfilter id='b'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.004 0.9' numOctaves='3' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 0.55 0 0 0 0 0.42 0 0 0 0 0.12 0 0 0 0.35 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23b)'/%3E%3C/svg%3E"),
+            linear-gradient(100deg, #f6ecc8 0%, #ecd9a3 30%, #f8efd2 52%, #e3c983 78%, #f3e4b6 100%);
+        background-size: 100% 100%, 300px 60px, 100% 100%;
+    }
+    /* Specular highlight under the pointer (position set by the layout). */
+    .specular { position: relative; }
+    .specular::after { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none; border-radius: inherit; opacity: 0; transition: opacity 300ms ease;
+        background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 0%), rgb(255 236 190 / 0.13), rgb(255 236 190 / 0.04) 35%, transparent 60%); mix-blend-mode: screen; }
+    @media (hover: hover) and (pointer: fine) { .specular:hover::after { opacity: 1; } }
+    /* Light sweep across gold on hover, like tilting a coin. */
+    .sheen { position: relative; overflow: hidden; }
+    .sheen::after { content: ''; position: absolute; inset: 0; pointer-events: none; transform: translateX(-120%);
+        background: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / 0.55) 50%, transparent 65%); }
+    @media (hover: hover) and (pointer: fine) { .sheen:hover::after { transform: translateX(120%); transition: transform 900ms var(--ease-out); } }
 }
 
 /* ------------------------------------------------------------------
@@ -214,6 +241,7 @@
     .pressable:active:not(:disabled), .lift:hover, .group:hover .zoom-on-hover { transform: none !important; }
     .pulse-ring, .skeleton::after { animation: none !important; }
     .reveal, .reveal-soft, .drift { animation: none !important; }
+    .sheen::after, .specular::after { display: none; }
     .hallmark-stamp { animation: fade-in 150ms ease backwards !important; }
     .toast, .toast[data-leaving] { transform: none !important; }
 }

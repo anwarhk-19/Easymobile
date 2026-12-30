@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import Icon from './icons';
 import { HallmarkSeal } from './Hallmark';
-import { Badge, StatusBadge, Stars } from './ui';
+import { Stars } from './ui';
 import { money, time12 } from '../lib/format';
 
 const CAT_ICON = { smartphones: 'smartphone', chargers: 'plug', earphones: 'earbuds', headphones: 'headphones', 'mobile-covers': 'case', 'screen-protectors': 'shield', 'power-banks': 'battery', smartwatches: 'watch', cables: 'cable' };
@@ -55,22 +55,31 @@ export function ProductCard({ product, className = '' }) {
     );
 }
 
+const initials = (name) => name.split(' ').map((w) => w[0]).slice(0, 2).join('');
+const OpenDot = ({ open }) => (open === null || open === undefined ? null : <span className="inline-flex items-center gap-1.5"><span className={`h-1.5 w-1.5 rounded-full ${open ? 'bg-emerald-500' : 'bg-slate-300'}`} />{open ? 'Open now' : 'Closed'}</span>);
+
 export function ShopCard({ shop }) {
+    const photo = shop.photos?.[0]?.url;
     return (
-        <Link to={`/shops/${shop.slug}`} className="card lift pressable flex gap-3 p-4">
-            <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-night-900 text-lg font-semibold text-brand-300">
-                {shop.logo_url ? <img src={shop.logo_url} alt="" className="h-full w-full object-cover" /> : shop.name.split(' ').map((w) => w[0]).slice(0, 2).join('')}
+        <Link to={`/shops/${shop.slug}`} className="reveal lift pressable group flex flex-col overflow-hidden rounded-3xl bg-white shadow-[0_0_0_1px_rgb(42_40_37/0.06)]">
+            <div className="surface-night grain relative flex h-32 items-end p-4">
+                {photo && <img src={photo} alt="" className="zoom-on-hover absolute inset-0 h-full w-full object-cover opacity-60" />}
+                <span className="relative flex h-14 w-14 items-center justify-center overflow-hidden rounded-2xl bg-night-900 text-lg font-semibold text-brand-300 ring-1 ring-brand-400/30">
+                    {shop.logo_url ? <img src={shop.logo_url} alt="" className="h-full w-full object-cover" /> : initials(shop.name)}
+                </span>
+                <HallmarkSeal size={54} ring="VERIFIED SHOP" sub={(shop.area?.name || 'LOCAL').toUpperCase()} icon="check" stamp={false} className="absolute right-3 top-3 -rotate-6 opacity-90" />
             </div>
-            <div className="min-w-0 flex-1">
-                <div className="flex items-start justify-between gap-2">
-                    <p className="truncate font-bold text-slate-900">{shop.name}</p>
-                    {shop.is_open_now !== null && <Badge tone={shop.is_open_now ? 'green' : 'slate'}>{shop.is_open_now ? 'Open' : 'Closed'}</Badge>}
-                </div>
-                <p className="mt-0.5 flex items-center gap-1 text-xs text-slate-500"><Icon name="pin" className="h-3.5 w-3.5" />{shop.area?.name}</p>
-                <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-600">
-                    <Stars value={shop.rating_avg} count={shop.rating_count} size="h-3.5 w-3.5" />
-                    {shop.delivery_available && <span className="inline-flex items-center gap-1"><Icon name="truck" className="h-3.5 w-3.5" />Delivery</span>}
-                    {shop.products_count !== undefined && <span>{shop.products_count} products</span>}
+            <div className="flex flex-1 flex-col p-4">
+                <p className="truncate text-lg font-semibold tracking-tight text-night-900">{shop.name}</p>
+                <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-slate-500">
+                    <span className="inline-flex items-center gap-1"><Icon name="pin" className="h-3.5 w-3.5" />{shop.area?.name}</span>
+                    <OpenDot open={shop.is_open_now} />
+                </p>
+                <div className="mt-auto flex flex-wrap items-center gap-x-4 gap-y-1 pt-4 text-[13px] text-slate-600">
+                    {shop.rating_count > 0 && <Stars value={shop.rating_avg} count={shop.rating_count} size="h-3.5 w-3.5" />}
+                    {shop.delivery_available && <span className="inline-flex items-center gap-1"><Icon name="truck" className="h-3.5 w-3.5 text-brand-600" />Delivers</span>}
+                    {shop.products_count !== undefined && <span className="tabular">{shop.products_count} products</span>}
+                    <Icon name="arrow-right" className="ml-auto h-4 w-4 text-slate-400 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:text-night-900" />
                 </div>
             </div>
         </Link>
@@ -78,25 +87,26 @@ export function ShopCard({ shop }) {
 }
 
 export function TechnicianCard({ tech }) {
+    const cats = tech.repair_categories || [];
     return (
-        <Link to={`/technicians/${tech.slug}`} className="card lift pressable flex flex-col gap-3 p-4">
-            <div className="flex items-center gap-3">
-                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-night-900 text-brand-300">
-                    {tech.photo_url ? <img src={tech.photo_url} alt="" className="h-full w-full rounded-2xl object-cover" /> : <Icon name="wrench" />}
-                </div>
+        <Link to={`/technicians/${tech.slug}`} className="reveal lift pressable group flex flex-col gap-4 rounded-3xl bg-white p-5 shadow-[0_0_0_1px_rgb(42_40_37/0.06)]">
+            <div className="flex items-center gap-3.5">
+                <span className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-night-900 text-brand-300">
+                    {tech.photo_url ? <img src={tech.photo_url} alt="" className="h-full w-full object-cover" /> : <Icon name="wrench" />}
+                </span>
                 <div className="min-w-0">
-                    <p className="truncate font-bold text-slate-900">{tech.name}</p>
-                    <p className="text-xs text-slate-500">{tech.experience_years}+ yrs · {tech.area?.name}</p>
+                    <p className="truncate text-lg font-semibold tracking-tight text-night-900">{tech.name}</p>
+                    <p className="text-[13px] text-slate-500">{tech.experience_years}+ years · {tech.area?.name}</p>
                 </div>
             </div>
-            <Stars value={tech.rating_avg} count={tech.rating_count} size="h-3.5 w-3.5" />
+            {tech.rating_count > 0 && <Stars value={tech.rating_avg} count={tech.rating_count} size="h-3.5 w-3.5" />}
             <div className="flex flex-wrap gap-1.5">
-                {(tech.repair_categories || []).slice(0, 3).map((c) => <Badge key={c.id}>{c.name}</Badge>)}
-                {(tech.repair_categories || []).length > 3 && <Badge>+{tech.repair_categories.length - 3}</Badge>}
+                {cats.slice(0, 3).map((c) => <span key={c.id} className="rounded-full bg-paper px-2.5 py-1 text-xs text-slate-700">{c.name}</span>)}
+                {cats.length > 3 && <span className="rounded-full bg-paper px-2.5 py-1 text-xs text-slate-500">+{cats.length - 3} more</span>}
             </div>
-            <div className="mt-auto flex flex-wrap gap-x-3 gap-y-1 text-xs text-slate-600">
-                {tech.pickup_available && <span className="inline-flex items-center gap-1"><Icon name="truck" className="h-3.5 w-3.5" />Pickup & drop</span>}
-                <span className="inline-flex items-center gap-1"><Icon name="shield" className="h-3.5 w-3.5" />{tech.default_warranty_days}-day warranty</span>
+            <div className="mt-auto flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-black/[0.06] pt-3.5 text-[13px] text-slate-600">
+                <span className="inline-flex items-center gap-1"><Icon name="shield" className="h-3.5 w-3.5 text-brand-600" />{tech.default_warranty_days}-day warranty</span>
+                {tech.pickup_available && <span className="inline-flex items-center gap-1"><Icon name="truck" className="h-3.5 w-3.5 text-brand-600" />Pickup</span>}
                 {tech.opens_at && <span className="inline-flex items-center gap-1"><Icon name="clock" className="h-3.5 w-3.5" />{time12(tech.opens_at)}–{time12(tech.closes_at)}</span>}
             </div>
         </Link>
@@ -106,7 +116,7 @@ export function TechnicianCard({ tech }) {
 /** With a single shop on the platform a "Featured shops" grid of one looks empty: show it as a spotlight. */
 export function ShopSpotlight({ shop }) {
     return (
-        <Link to={`/shops/${shop.slug}`} className="reveal pressable surface-night grain group relative grid overflow-hidden rounded-[28px] p-6 text-white sm:grid-cols-[1fr_auto] sm:items-center sm:gap-8 sm:p-8">
+        <Link to={`/shops/${shop.slug}`} className="reveal pressable surface-night grain specular group relative grid overflow-hidden rounded-[28px] p-6 text-white sm:grid-cols-[1fr_auto] sm:items-center sm:gap-8 sm:p-8">
             <div className="flex items-center gap-4">
                 <span className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-white/5 text-xl font-semibold text-brand-300 ring-1 ring-brand-400/30">
                     {shop.logo_url ? <img src={shop.logo_url} alt="" className="h-full w-full object-cover" /> : shop.name.split(' ').map((w) => w[0]).slice(0, 2).join('')}

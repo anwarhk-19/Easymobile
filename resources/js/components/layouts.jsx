@@ -54,6 +54,24 @@ export function PublicLayout() {
         window.addEventListener('scroll', onScroll, { passive: true });
         return () => window.removeEventListener('scroll', onScroll);
     }, []);
+    // Specular highlight: tell the surface under the pointer where the light is (mouse/trackpad only).
+    useEffect(() => {
+        if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return undefined;
+        let frame = 0;
+        const onMove = (e) => {
+            if (frame) return;
+            frame = requestAnimationFrame(() => {
+                frame = 0;
+                const el = e.target.closest?.('.specular');
+                if (!el) return;
+                const r = el.getBoundingClientRect();
+                el.style.setProperty('--mx', `${e.clientX - r.left}px`);
+                el.style.setProperty('--my', `${e.clientY - r.top}px`);
+            });
+        };
+        window.addEventListener('pointermove', onMove, { passive: true });
+        return () => { window.removeEventListener('pointermove', onMove); cancelAnimationFrame(frame); };
+    }, []);
     const showSearch = scrolled && !['/search', '/login', '/track'].includes(loc.pathname);
     const nav = [['/', 'home', 'Home'], ['/search', 'search', 'Search'], ['/repairs', 'wrench', 'Repairs'],
         ...(user?.role === 'customer' ? [['/orders', 'bag', 'Orders']] : !user && guestOrders().length ? [['/track', 'bag', 'Orders']] : []),

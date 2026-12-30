@@ -17,7 +17,16 @@ export function HallmarkSeal({ size = 120, ring = 'VERIFIED LOCAL SHOPS', sub = 
                     <stop offset="0" stopColor="#f6e7b8" /><stop offset=".35" stopColor="#d4ad4e" /><stop offset=".6" stopColor="#8f6d1f" /><stop offset=".85" stopColor="#e0c375" /><stop offset="1" stopColor="#b08a2c" />
                 </linearGradient>
                 <path id={`p${id}`} d="M60 60m-41 0a41 41 0 1 1 82 0a41 41 0 1 1-82 0" />
+                <filter id={`e${id}`} x="-10%" y="-10%" width="120%" height="120%">
+                    <feGaussianBlur in="SourceAlpha" stdDeviation="0.7" result="h" />
+                    <feSpecularLighting in="h" surfaceScale="2.2" specularConstant="1.15" specularExponent="24" lightingColor="#fff4d6" result="s">
+                        <fePointLight x="10" y="-20" z="70" />
+                    </feSpecularLighting>
+                    <feComposite in="s" in2="SourceAlpha" operator="in" result="sc" />
+                    <feComposite in="SourceGraphic" in2="sc" operator="arithmetic" k1="0" k2="1" k3="0.85" k4="0" />
+                </filter>
             </defs>
+            <g filter={`url(#e${id})`}>
             {/* Milled edge */}
             <g stroke={`url(#g${id})`} strokeWidth="1.2" strokeLinecap="round">
                 {ticks.map((a) => <line key={a} x1="60" y1="3" x2="60" y2="7" transform={`rotate(${a} 60 60)`} />)}
@@ -30,6 +39,7 @@ export function HallmarkSeal({ size = 120, ring = 'VERIFIED LOCAL SHOPS', sub = 
             {/* Centre: the mark */}
             <g transform="translate(46 46) scale(1.17)" fill="none" stroke={`url(#g${id})`} strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
                 <path d={ICON_PATHS[icon] || ICON_PATHS.check} />
+            </g>
             </g>
         </svg>
     );
@@ -44,7 +54,7 @@ const ICON_PATHS = {
 /** Segmented stamp: [mark | text | text]. dark = on black surfaces. */
 export function HallmarkStrip({ items, dark = false, className = '' }) {
     return (
-        <ul className={`hallmark-strip ${dark ? 'hallmark-strip-dark' : ''} ${className}`}>
+        <ul className={`hallmark-strip sheen ${dark ? 'hallmark-strip-dark' : 'pbr-gold'} ${className}`}>
             <li className="hallmark-strip-mark" aria-hidden="true"><svg viewBox="0 0 24 24" className="h-3.5 w-3.5"><path d="M12 3 21 19H3z" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinejoin="round" /></svg></li>
             {items.filter(Boolean).map(([icon, label]) => (
                 <li key={label}>{icon && <Icon name={icon} className="h-3.5 w-3.5 shrink-0" />}<span>{label}</span></li>

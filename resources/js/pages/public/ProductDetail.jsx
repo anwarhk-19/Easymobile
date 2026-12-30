@@ -13,7 +13,7 @@ import { useToast } from '../../lib/toast';
 import { date, money, time12 } from '../../lib/format';
 
 export function ReviewList({ reviews }) {
-    if (!reviews?.length) return <p className="text-sm text-slate-500">No reviews yet. Reviews can only be written after a completed purchase or repair.</p>;
+    if (!reviews?.length) return <p className="text-sm text-slate-500">No reviews yet. Only customers who finished an order or repair can leave one.</p>;
     return (
         <ul className="divide-y divide-slate-100">
             {reviews.map((r) => (

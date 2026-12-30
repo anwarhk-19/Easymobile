@@ -43,7 +43,7 @@ export default function Home() {
         <div className="pb-6">
             {/* Bento: one large hero tile, two side tiles. */}
             <div className="grid grid-cols-2 gap-3 lg:grid-cols-[1.75fr_1fr] lg:grid-rows-2">
-                <section className="surface-night grain relative overflow-hidden rounded-[28px] px-5 pb-6 pt-5 text-white col-span-2 sm:px-9 sm:pb-9 sm:pt-7 lg:col-span-1 lg:row-span-2">
+                <section className="surface-night grain specular relative overflow-hidden rounded-[28px] px-5 pb-6 pt-5 text-white col-span-2 sm:px-9 sm:pb-9 sm:pt-7 lg:col-span-1 lg:row-span-2">
                     <div className="absolute inset-0 opacity-[0.06] [background-image:linear-gradient(rgb(212_173_78)_1px,transparent_1px),linear-gradient(90deg,rgb(212_173_78)_1px,transparent_1px)] [background-size:32px_32px] [mask-image:radial-gradient(60%_70%_at_85%_0%,#000,transparent)]" aria-hidden="true" />
                     <HallmarkSeal size={132} ring="VERIFIED LOCAL SHOPS" sub={city.toUpperCase()} icon="store" className="absolute right-7 top-7 hidden sm:block" />
                     <div className="relative">
@@ -99,7 +99,7 @@ export default function Home() {
             </div>
 
             {/* Trust band, punched like a gold hallmark. */}
-            <ul className="hallmark-strip reveal-soft mt-3 grid w-full grid-cols-3 sm:grid-cols-[auto_1fr_1fr_1fr]">
+            <ul className="hallmark-strip pbr-gold sheen reveal-soft mt-3 grid w-full grid-cols-3 sm:grid-cols-[auto_1fr_1fr_1fr]">
                 <li className="hallmark-strip-mark !hidden justify-center !px-4 sm:!flex" aria-hidden="true"><svg viewBox="0 0 24 24" className="h-4 w-4"><path d="M12 3 21 19H3z" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinejoin="round" /></svg></li>
                 {[['store', 'Shop stock', 'Updated by each shop'], ['rupee', 'Pay later', 'When you collect or receive it'], ['truck', 'Delivery', `Or pick up in ${city}`]].map(([ic, t, sub]) => (
                     <li key={t} className="!flex-col !items-center !gap-1 !py-2.5 text-center sm:!flex-row sm:!justify-center sm:!gap-2.5 sm:text-left">
