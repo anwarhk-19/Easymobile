@@ -191,10 +191,9 @@
     .text-title { font-size: clamp(1.625rem, 1.3rem + 1.2vw, 2.125rem); line-height: 1.08; letter-spacing: -0.028em; }
 }
 
-/* Sticky panels clear the header, and the docked search bar when it shows. */
+/* Sticky panels clear the header. */
 :root { --stick-top: 5rem; }
-html.search-docked { --stick-top: 8.75rem; }
-.stick-top { top: var(--stick-top); transition: top 200ms var(--ease-out); }
+.stick-top { top: var(--stick-top); }
 
 /* ------------------------------------------------------------------
    Materials (PBR-style): brushed gold, matte black and a specular

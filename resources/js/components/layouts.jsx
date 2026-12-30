@@ -40,20 +40,6 @@ export function PublicLayout() {
     const meta = useMeta();
     const loc = useLocation();
     useEffect(() => { window.scrollTo({ top: 0, behavior: 'instant' }); }, [loc.pathname]); // jump, don't glide, on page change
-    // After scrolling past the top of the page, a compact search bar slides in under the header
-    // (not on pages that already have their own search box at the top).
-    const [scrolled, setScrolled] = useState(false);
-    useEffect(() => {
-        let ticking = false;
-        const onScroll = () => {
-            if (ticking) return;
-            ticking = true;
-            requestAnimationFrame(() => { setScrolled(window.scrollY > 280); ticking = false; });
-        };
-        onScroll();
-        window.addEventListener('scroll', onScroll, { passive: true });
-        return () => window.removeEventListener('scroll', onScroll);
-    }, []);
     // Specular highlight: tell the surface under the pointer where the light is (mouse/trackpad only).
     useEffect(() => {
         if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return undefined;
@@ -90,12 +76,7 @@ export function PublicLayout() {
         mo.observe(document.body, { childList: true, subtree: true });
         return () => { io.disconnect(); mo.disconnect(); };
     }, []);
-    const showSearch = scrolled && !['/search', '/login', '/track'].includes(loc.pathname);
-    // Sticky side panels sit below the docked search bar while it is showing.
-    useEffect(() => {
-        document.documentElement.classList.toggle('search-docked', showSearch);
-        return () => document.documentElement.classList.remove('search-docked');
-    }, [showSearch]);
+    const showSearch = !['/search', '/login', '/track'].includes(loc.pathname);
     const nav = [['/', 'home', 'Home'], ['/search', 'search', 'Search'], ['/repairs', 'wrench', 'Repairs'],
         ...(user?.role === 'customer' ? [['/orders', 'bag', 'Orders']] : !user && guestOrders().length ? [['/track', 'bag', 'Orders']] : []),
         [user ? (user.role === 'customer' ? '/account' : homeFor(user.role)) : '/login', 'user', user ? (user.role === 'customer' ? 'Account' : 'My portal') : 'Sign in']];
@@ -103,26 +84,21 @@ export function PublicLayout() {
     return (
         <div className="min-h-screen pb-20 md:pb-0">
             <header className="header-lift sticky top-0 z-30 border-b border-black/[0.06] bg-paper/80 backdrop-blur-xl backdrop-saturate-150">
-                <div {...(!showSearch && { inert: '', 'aria-hidden': true })}
-                    className={`absolute inset-x-0 top-full border-b border-black/[0.06] bg-paper shadow-[0_10px_24px_-16px_rgb(42_40_37/0.35)] transition-[transform,opacity] duration-200 [transition-timing-function:var(--ease-out)] ${showSearch ? 'translate-y-0 opacity-100' : 'pointer-events-none -translate-y-2 opacity-0'}`}>
-                    <div className="mx-auto max-w-3xl px-4 py-2"><SearchBar key={loc.pathname} compact /></div>
-                </div>
                 <div className="scroll-progress pointer-events-none absolute inset-x-0 bottom-[-1px] h-[2px] bg-gradient-to-r from-brand-700 via-brand-300 to-brand-500" aria-hidden="true" />
-                <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
-                    <div className="flex items-center gap-8">
-                        <Logo />
-                        <nav className="hidden items-center gap-0.5 rounded-full bg-black/[0.04] p-1 text-sm font-medium text-slate-600 md:flex">
-                            {[['/search', 'Products'], ['/shops', 'Shops'], ['/repairs', 'Repairs']].map(([to, t]) => (
-                                <NavLink key={to} to={to} className={({ isActive }) => `rounded-full px-3.5 py-1.5 transition-colors duration-150 ${isActive ? 'bg-white text-night-900 shadow-[0_1px_2px_rgb(0_0_0/0.08)]' : 'hover:text-night-900'}`}>{t}</NavLink>
-                            ))}
-                        </nav>
-                    </div>
-                    <div className="flex items-center gap-1">
+                <div className="mx-auto flex h-16 max-w-7xl items-center gap-4 px-4 sm:px-6 lg:gap-6">
+                    <Logo />
+                    <nav className="hidden shrink-0 items-center gap-0.5 rounded-full bg-black/[0.04] p-1 text-sm font-medium text-slate-600 md:flex">
+                        {[['/search', 'Products'], ['/shops', 'Shops'], ['/repairs', 'Repairs']].map(([to, t]) => (
+                            <NavLink key={to} to={to} className={({ isActive }) => `rounded-full px-3.5 py-1.5 transition-colors duration-150 ${isActive ? 'bg-white text-night-900 shadow-[0_1px_2px_rgb(0_0_0/0.08)]' : 'hover:text-night-900'}`}>{t}</NavLink>
+                        ))}
+                    </nav>
+                    <div className="ml-auto flex min-w-0 flex-1 items-center justify-end gap-2">
+                        {showSearch && <div className="hidden min-w-0 max-w-md flex-1 md:block"><SearchBar key={loc.pathname + loc.search} header /></div>}
                         <NotificationBell />
                         {user ? (
-                            <Link to={user.role === 'customer' ? '/account' : homeFor(user.role)} className="hidden items-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100 md:flex"><Icon name="user" className="h-4 w-4" />{user.role === 'customer' ? user.name.split(' ')[0] : `${label(user.role)} portal`}</Link>
+                            <Link to={user.role === 'customer' ? '/account' : homeFor(user.role)} className="hidden shrink-0 items-center gap-2 rounded-full px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-black/[0.04] md:flex"><Icon name="user" className="h-4 w-4" />{user.role === 'customer' ? user.name.split(' ')[0] : `${label(user.role)} portal`}</Link>
                         ) : (
-                            <Link to="/login" className="hidden pressable rounded-full bg-night-900 px-4 py-2 text-sm font-medium text-brand-200 hover:bg-night-700 md:block">Sign in</Link>
+                            <Link to="/login" className="pressable hidden shrink-0 rounded-full bg-night-900 px-4 py-2 text-sm font-medium text-brand-200 hover:bg-night-700 md:block">Sign in</Link>
                         )}
                     </div>
                 </div>
