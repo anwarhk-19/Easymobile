@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import Icon from './icons';
+import { HallmarkSeal } from './Hallmark';
 import { Badge, StatusBadge, Stars } from './ui';
 import { money, time12 } from '../lib/format';
 
@@ -121,6 +122,7 @@ export function ShopSpotlight({ shop }) {
                 </div>
             </div>
             <div className="mt-5 flex items-center gap-6 sm:mt-0">
+                <HallmarkSeal size={76} ring="VERIFIED SHOP" sub={(shop.area?.name || 'LOCAL').toUpperCase()} icon="check" stamp={false} className="hidden -rotate-6 md:block" />
                 {shop.products_count !== undefined && <p><span className="block text-3xl font-semibold tabular text-brand-200">{shop.products_count}</span><span className="text-xs text-white/50">products listed</span></p>}
                 <span className="ml-auto inline-flex items-center gap-1.5 rounded-full bg-brand-400 px-4 py-2.5 text-sm font-semibold text-night-950 transition-colors group-hover:bg-brand-300">Visit shop<Icon name="arrow-right" className="h-4 w-4" /></span>
             </div>

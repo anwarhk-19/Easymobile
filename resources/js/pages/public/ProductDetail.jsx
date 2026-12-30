@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import ProductViewer from '../../components/ProductViewer';
 import Icon from '../../components/icons';
 import { ProductCard, ShopSpotlight } from '../../components/cards';
+import { HallmarkStrip } from '../../components/Hallmark';
 import EnquiryModal from '../../components/EnquiryModal';
 import OrderRequestModal from '../../components/OrderRequestModal';
 import { Async, Badge, Button, Skeleton, StatusBadge, Stars, WhatsAppButton } from '../../components/ui';
@@ -110,6 +111,7 @@ export default function ProductDetail() {
                                     </>}
                                 </div>
                                 <div className="mt-4"><StockLine product={product} /></div>
+                                <HallmarkStrip className="mt-4" items={[['check', 'Verified shop'], product.stock_freshness?.level === 'fresh' && ['clock', 'Stock checked'], ['rupee', 'Pay on delivery']]} />
 
                                 {/* Desktop actions */}
                                 <div className="mt-7 hidden space-y-2.5 md:block">
