@@ -18,8 +18,8 @@ export default function AppDownload() {
                 <div className="relative grid items-center gap-8 sm:grid-cols-[1fr_auto]">
                     <div>
                         <p className="text-sm font-semibold uppercase tracking-[0.18em] text-brand-300">Android app</p>
-                        <h1 className="mt-2 text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">Bhatkal Mobile Hub,<br /><span className="gold-text">in your pocket.</span></h1>
-                        <p className="mt-3 max-w-md text-white/70">Search local stock, order from shops, book repairs and track everything, with one tap from your home screen.</p>
+                        <h1 className="mt-2 text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">Bhatkal Mobile Hub<br /><span className="gold-text">on your phone</span></h1>
+                        <p className="mt-3 max-w-md text-white/70">Check stock, order from shops, book repairs and follow your orders, straight from your home screen.</p>
                         <Async state={state}>
                             {(r) => (r.available ? (
                                 <div className="mt-6">
@@ -56,7 +56,7 @@ export default function AppDownload() {
                         </section>
                         <section className="card p-5">
                             <h2 className="font-bold text-slate-900">What’s new in {r.version}</h2>
-                            <p className="mt-3 whitespace-pre-line text-sm text-slate-700">{r.notes || 'Faster browsing, smoother animations and the new black & gold look.'}</p>
+                            <p className="mt-3 whitespace-pre-line text-sm text-slate-700">{r.notes || 'Faster loading and the new design.'}</p>
                         </section>
                     </div>
                 )}

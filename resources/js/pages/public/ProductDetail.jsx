@@ -138,13 +138,13 @@ export default function ProductDetail() {
                                     </li>
                                     <li className="flex items-center gap-3.5 p-4">
                                         <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-paper text-brand-700"><Icon name="shield" className="h-5 w-5" /></span>
-                                        <span className="min-w-0 flex-1 text-slate-600">The shop confirms price and stock first. <b className="font-medium text-night-900">You pay only on pickup or delivery.</b></span>
+                                        <span className="min-w-0 flex-1 text-slate-600">The shop confirms the price and stock before your order goes ahead. <b className="font-medium text-night-900">You pay when you get it.</b></span>
                                     </li>
                                 </ul>
 
                                 {product.compatible_models.length > 0 && (
                                     <div className="mt-6">
-                                        <p className="mb-2.5 text-sm font-medium text-night-900">Fits</p>
+                                        <p className="mb-2.5 text-sm font-medium text-night-900">Works with</p>
                                         <div className="flex flex-wrap gap-1.5">{product.compatible_models.map((m) => <span key={m.id} className="rounded-full bg-white px-3 py-1 text-[13px] text-slate-700 shadow-[0_0_0_1px_rgb(42_40_37/0.1)]">{m.brand?.name} {m.name}</span>)}</div>
                                     </div>
                                 )}
@@ -153,7 +153,7 @@ export default function ProductDetail() {
 
                         {/* Details: heading on the left, content on the right (editorial layout). */}
                         <section className="reveal mt-16 grid gap-6 border-t border-black/[0.07] pt-10 md:grid-cols-[1fr_2fr] md:gap-12">
-                            <h2 className="text-[26px] font-semibold leading-tight tracking-[-0.025em] text-night-900">About this <span className="font-display italic font-normal">product</span></h2>
+                            <h2 className="text-[26px] font-semibold leading-tight tracking-[-0.025em] text-night-900">Product <span className="font-display italic font-normal">details</span></h2>
                             <div>
                                 {product.description && <p className="max-w-[65ch] whitespace-pre-line text-[15px] leading-relaxed text-slate-700">{product.description}</p>}
                                 <dl className="mt-6 grid max-w-xl grid-cols-2 gap-px overflow-hidden rounded-2xl bg-black/[0.06] text-sm">
@@ -190,7 +190,7 @@ export default function ProductDetail() {
 
                         {related.length > 0 && (
                             <section className="mt-14">
-                                <div className="reveal mb-5"><p className="eyebrow mb-1.5">You may also like</p><h2 className="text-[26px] font-semibold leading-tight tracking-[-0.025em] text-night-900">Similar <span className="font-display italic font-normal">products</span></h2></div>
+                                <div className="reveal mb-5"><h2 className="text-title font-semibold text-night-900">More <span className="font-display italic font-normal">like this</span></h2></div>
                                 <div className="rail">{related.map((p) => <ProductCard key={p.id} product={p} className="w-[44%] sm:w-[30%] lg:w-[calc((100%-3.75rem)/6)]" />)}</div>
                             </section>
                         )}

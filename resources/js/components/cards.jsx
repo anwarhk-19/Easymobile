@@ -112,7 +112,7 @@ export function ShopSpotlight({ shop }) {
                     {shop.logo_url ? <img src={shop.logo_url} alt="" className="h-full w-full object-cover" /> : shop.name.split(' ').map((w) => w[0]).slice(0, 2).join('')}
                 </span>
                 <div className="min-w-0">
-                    <p className="eyebrow text-brand-300/90">Shop spotlight</p>
+                    <p className="eyebrow text-brand-300/90">Featured shop</p>
                     <p className="mt-1 text-2xl font-semibold tracking-tight">{shop.name}</p>
                     <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-white/60">
                         <span className="inline-flex items-center gap-1"><Icon name="pin" className="h-3.5 w-3.5" />{shop.area?.name}</span>
@@ -123,7 +123,7 @@ export function ShopSpotlight({ shop }) {
             </div>
             <div className="mt-5 flex items-center gap-6 sm:mt-0">
                 <HallmarkSeal size={76} ring="VERIFIED SHOP" sub={(shop.area?.name || 'LOCAL').toUpperCase()} icon="check" stamp={false} className="hidden -rotate-6 md:block" />
-                {shop.products_count !== undefined && <p><span className="block text-3xl font-semibold tabular text-brand-200">{shop.products_count}</span><span className="text-xs text-white/50">products listed</span></p>}
+                {shop.products_count !== undefined && <p><span className="block text-3xl font-semibold tabular text-brand-200">{shop.products_count}</span><span className="text-xs text-white/50">products</span></p>}
                 <span className="ml-auto inline-flex items-center gap-1.5 rounded-full bg-brand-400 px-4 py-2.5 text-sm font-semibold text-night-950 transition-colors group-hover:bg-brand-300">Visit shop<Icon name="arrow-right" className="h-4 w-4" /></span>
             </div>
         </Link>

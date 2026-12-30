@@ -62,10 +62,10 @@ export default function Home() {
                             </select>
                         </div>
                         <h1 className="anim-enter text-display mt-8 max-w-xl font-semibold sm:mt-12">
-                            Phones, parts <span className="text-white/40">&amp;</span> repairs.<br />
-                            <span className="font-display italic text-brand-300 [letter-spacing:-0.02em]">Right here in {city}.</span>
+                            Phones, covers <span className="text-white/40">&amp;</span> repairs<br />
+                            <span className="font-display italic text-brand-300 [letter-spacing:-0.02em]">from shops in {city}</span>
                         </h1>
-                        <p className="mt-4 max-w-md text-[15px] leading-relaxed text-white/60">Live stock from local mobile shops. Order for pickup or delivery and pay when you get it.</p>
+                        <p className="mt-4 max-w-md text-[15px] leading-relaxed text-white/60">See what local shops have in stock, order it, and pay when you collect it or it reaches your door.</p>
                         <div className="mt-6 max-w-xl"><SearchBar large /></div>
                         <div className="no-scrollbar -mx-5 mt-3 flex gap-2 overflow-x-auto px-5 sm:mx-0 sm:flex-wrap sm:px-0">
                             {QUICK.map((q) => <Link key={q} to={`/search?q=${encodeURIComponent(q)}`} className="pressable inline-flex min-h-10 shrink-0 items-center rounded-full bg-white/[0.06] px-3.5 text-[13px] text-white/75 ring-1 ring-white/10 hover:bg-white/[0.12] hover:text-white">{q}</Link>)}
@@ -77,8 +77,8 @@ export default function Home() {
                     <Icon name="wrench" className="absolute -bottom-6 -right-4 h-28 w-28 sm:h-40 sm:w-40 text-brand-300/60 transition-transform duration-500 [transition-timing-function:var(--ease-out)] group-hover:-rotate-12" strokeWidth={1} />
                     <p className="eyebrow relative text-brand-800">Repairs</p>
                     <div className="relative">
-                        <p className="max-w-[15rem] text-lg font-semibold leading-tight tracking-tight sm:text-2xl">Cracked screen? <span className="font-display italic">Battery dying?</span></p>
-                        <p className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-brand-800 sm:text-sm"><span className="sm:hidden">Get quotes</span><span className="hidden sm:inline">Get quotes from verified technicians</span><Icon name="arrow-right" className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" /></p>
+                        <p className="max-w-[15rem] text-lg font-semibold leading-tight tracking-tight sm:text-2xl">Screen cracked? <span className="font-display italic">Battery weak?</span></p>
+                        <p className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-brand-800 sm:text-sm"><span className="sm:hidden">Compare prices</span><span className="hidden sm:inline">Compare repair prices from local technicians</span><Icon name="arrow-right" className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" /></p>
                     </div>
                 </Link>
 
@@ -86,9 +86,9 @@ export default function Home() {
                     <Link to="/app" className="pressable lift group relative flex min-h-36 items-end overflow-hidden rounded-3xl bg-white p-4 shadow-[0_0_0_1px_rgb(42_40_37/0.06)] sm:min-h-40 sm:rounded-[28px] sm:p-6">
                         <img src={`${BASE}/icons/icon-192.png`} alt="" className="absolute right-4 top-4 hidden h-11 w-11 rounded-xl sm:block sm:right-6 sm:top-6 sm:h-14 sm:w-14 sm:rounded-2xl shadow-lg shadow-brand-900/20 transition-transform duration-300 [transition-timing-function:var(--ease-out)] group-hover:-translate-y-1" />
                         <div>
-                            <p className="eyebrow">Android app</p>
-                            <p className="mt-1.5 text-lg font-semibold leading-tight tracking-tight text-night-900 sm:text-2xl">Shop faster <span className="font-display italic">from your home screen</span></p>
-                            <p className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-slate-600 sm:text-sm">Download the app<Icon name="download" className="h-4 w-4 transition-transform duration-200 group-hover:translate-y-0.5" /></p>
+                            <p className="eyebrow">Free download</p>
+                            <p className="mt-1.5 text-lg font-semibold leading-tight tracking-tight text-night-900 sm:text-2xl">Get our <span className="font-display italic">Android app</span></p>
+                            <p className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-slate-600 sm:text-sm">Track orders from your home screen<Icon name="download" className="h-4 w-4 transition-transform duration-200 group-hover:translate-y-0.5" /></p>
                         </div>
                     </Link>
                 ) : (
@@ -101,7 +101,7 @@ export default function Home() {
             {/* Trust band, punched like a gold hallmark. */}
             <ul className="hallmark-strip reveal-soft mt-3 grid w-full grid-cols-3 sm:grid-cols-[auto_1fr_1fr_1fr]">
                 <li className="hallmark-strip-mark !hidden justify-center !px-4 sm:!flex" aria-hidden="true"><svg viewBox="0 0 24 24" className="h-4 w-4"><path d="M12 3 21 19H3z" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinejoin="round" /></svg></li>
-                {[['store', 'Live stock', 'From local shops, checked daily'], ['rupee', 'Pay on delivery', 'Or when you pick it up'], ['truck', `Across ${city}`, 'Delivery or shop pickup']].map(([ic, t, sub]) => (
+                {[['store', 'Shop stock', 'Updated by each shop'], ['rupee', 'Pay later', 'When you collect or receive it'], ['truck', 'Delivery', `Or pick up in ${city}`]].map(([ic, t, sub]) => (
                     <li key={t} className="!flex-col !items-center !gap-1 !py-2.5 text-center sm:!flex-row sm:!justify-center sm:!gap-2.5 sm:text-left">
                         <Icon name={ic} className="h-4 w-4 shrink-0 text-brand-700" />
                         <span><span className="block leading-tight">{t}</span><span className="hidden text-[11px] font-normal normal-case tracking-normal text-brand-800/70 sm:block">{sub}</span></span>
@@ -124,7 +124,7 @@ export default function Home() {
                 {(d) => (
                     <>
                         {d.popular_accessories.length > 0 && (
-                            <Section eyebrow="Most wanted" title={<>Popular <span className="font-display italic font-normal">right now</span></>} to="/search?availability=available">
+                            <Section eyebrow="Most wanted" title={<>Popular <span className="font-display italic font-normal">accessories</span></>} to="/search?availability=available">
                                 <div className="rail stagger">{d.popular_accessories.map((p) => <ProductCard key={p.id} product={p} className="w-[44%] sm:w-[30%] lg:w-[calc((100%-3rem)/5)]" />)}</div>
                             </Section>
                         )}
@@ -133,12 +133,12 @@ export default function Home() {
                         {d.featured_shops.length > 1 && <Section title="Featured shops" to="/shops"><div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{d.featured_shops.map((s) => <ShopCard key={s.id} shop={s} />)}</div></Section>}
 
                         {d.recent_products.length > 0 && (
-                            <Section title="New arrivals" to="/search?sort=newest">
+                            <Section title={<>Just <span className="font-display italic font-normal">added</span></>} to="/search?sort=newest">
                                 <div className="stagger grid grid-cols-2 gap-x-3 gap-y-7 sm:grid-cols-3 lg:grid-cols-4">{d.recent_products.map((p) => <ProductCard key={p.id} product={p} />)}</div>
                             </Section>
                         )}
 
-                        <Section title={<>Fix it, <span className="font-display italic font-normal">don’t replace it</span></>} to="/repairs" cta="All repairs">
+                        <Section title={<>Phone <span className="font-display italic font-normal">repairs</span></>} to="/repairs" cta="All repairs">
                             <div className="reveal grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
                                 {d.repair_categories.map((c) => (
                                     <Link key={c.id} to={`/repairs?category=${c.slug}`} className="pressable group flex items-center gap-3 rounded-2xl bg-white p-3 shadow-[0_0_0_1px_rgb(42_40_37/0.06)] hover:shadow-[0_0_0_1px_rgb(196_154_53/0.6)]">
