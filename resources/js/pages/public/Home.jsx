@@ -43,10 +43,10 @@ export default function Home() {
         <div className="pb-6">
             {/* Bento: one large hero tile, two side tiles. */}
             <div className="grid grid-cols-2 gap-3 lg:grid-cols-[1.75fr_1fr] lg:grid-rows-2">
-                <section className="surface-night grain specular relative overflow-hidden rounded-[28px] px-5 pb-6 pt-5 text-white col-span-2 sm:px-9 sm:pb-9 sm:pt-7 lg:col-span-1 lg:row-span-2">
+                <section className="surface-night grain specular relative overflow-clip rounded-[28px] px-5 pb-6 pt-5 text-white col-span-2 sm:px-9 sm:pb-9 sm:pt-7 lg:col-span-1 lg:row-span-2">
                     <div className="absolute inset-0 opacity-[0.06] [background-image:linear-gradient(rgb(212_173_78)_1px,transparent_1px),linear-gradient(90deg,rgb(212_173_78)_1px,transparent_1px)] [background-size:32px_32px] [mask-image:radial-gradient(60%_70%_at_85%_0%,#000,transparent)]" aria-hidden="true" />
-                    <HallmarkSeal size={132} ring="VERIFIED LOCAL SHOPS" sub={city.toUpperCase()} icon="store" className="absolute right-7 top-7 hidden sm:block" />
-                    <div className="relative">
+                    <span className="seal-turn absolute right-7 top-7 hidden sm:block"><HallmarkSeal size={132} ring="VERIFIED LOCAL SHOPS" sub={city.toUpperCase()} icon="store" /></span>
+                    <div className="hero-parallax relative">
                         <div className="flex flex-wrap items-center gap-2 text-sm">
                             <span className="inline-flex items-center gap-1.5 rounded-full bg-white/[0.07] py-1 pl-2.5 pr-1 ring-1 ring-white/10">
                                 <Icon name="pin" className="h-3.5 w-3.5 text-brand-300" />

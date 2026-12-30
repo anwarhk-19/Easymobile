@@ -5,12 +5,12 @@ import { HallmarkSeal } from './Hallmark';
 /** Compact dark hero for list and profile pages, matching the home page. */
 export function PageHero({ eyebrow, title, subtitle, seal, back, children, image }) {
     return (
-        <section className="surface-night grain specular relative overflow-hidden rounded-[28px] px-5 py-6 text-white sm:px-9 sm:py-9">
+        <section className="surface-night grain specular relative overflow-clip rounded-[28px] px-5 py-6 text-white sm:px-9 sm:py-9">
             {image && <img src={image} alt="" className="absolute inset-0 h-full w-full object-cover opacity-25" />}
             {image && <div className="absolute inset-0 bg-gradient-to-t from-night-950 via-night-950/70 to-night-950/30" aria-hidden="true" />}
             <div className="absolute inset-0 opacity-[0.06] [background-image:linear-gradient(rgb(212_173_78)_1px,transparent_1px),linear-gradient(90deg,rgb(212_173_78)_1px,transparent_1px)] [background-size:32px_32px] [mask-image:radial-gradient(60%_80%_at_90%_0%,#000,transparent)]" aria-hidden="true" />
-            {seal && <HallmarkSeal size={112} {...seal} className="absolute right-7 top-7 hidden md:block" />}
-            <div className="relative max-w-2xl">
+            {seal && <span className="seal-turn absolute right-7 top-7 hidden md:block"><HallmarkSeal size={112} {...seal} /></span>}
+            <div className="hero-parallax relative max-w-2xl">
                 {back && <Link to={back} className="mb-4 inline-flex min-h-10 items-center gap-1 rounded-full bg-white/[0.07] pl-2 pr-3.5 text-sm text-white/80 ring-1 ring-white/10 hover:bg-white/[0.12]"><Icon name="back" className="h-4 w-4" />Back</Link>}
                 {eyebrow && <p className="eyebrow text-brand-300/90">{eyebrow}</p>}
                 <h1 className="anim-enter text-title mt-2 font-semibold sm:text-[44px]">{title}</h1>

@@ -226,13 +226,43 @@
    ------------------------------------------------------------------ */
 @keyframes reveal-up { from { opacity: 0; transform: translateY(28px) scale(0.985); } }
 @keyframes reveal-fade { from { opacity: 0; } }
+@keyframes grow-x { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes hero-out { to { transform: translateY(-10%) scale(0.97); opacity: 0.25; } }
+@keyframes seal-turn { to { transform: rotate(140deg); } }
+@keyframes rail-in { from { opacity: 0.35; transform: scale(0.9); } }
+@keyframes header-lift { to { box-shadow: 0 10px 30px -18px rgb(42 40 37 / 0.35); } }
+.scroll-progress { opacity: 0; transform: scaleX(0); transform-origin: 0 50%; }
+@supports (animation-timeline: scroll()) {
+    /* Gold reading-progress line under the header. */
+    .scroll-progress { opacity: 1; animation: grow-x linear both; animation-timeline: scroll(root); }
+    /* Header gains a soft shadow over the first 80px of scroll. */
+    .header-lift { animation: header-lift linear both; animation-timeline: scroll(root); animation-range: 0 80px; }
+    /* Hero copy drifts up and fades as it leaves; the seal turns with the page. */
+    .hero-parallax { animation: hero-out linear both; animation-timeline: view(); animation-range: exit 0% exit 100%; }
+    .seal-turn { animation: seal-turn linear both; animation-timeline: scroll(root); animation-range: 0 1600px; }
+}
 @supports (animation-timeline: view()) {
     .reveal { animation: reveal-up linear both; animation-timeline: view(); animation-range: entry 0% entry 55%; }
+    /* Grids reveal column by column (a slight lag per column). */
+    .grid > .reveal:nth-child(4n + 2) { animation-range: entry 6% entry 61%; }
+    .grid > .reveal:nth-child(4n + 3) { animation-range: entry 12% entry 67%; }
+    .grid > .reveal:nth-child(4n + 4) { animation-range: entry 18% entry 73%; }
+    /* Swipe rows: cards scale in as they slide into the row. */
+    .rail > .reveal { animation: rail-in linear both; animation-timeline: view(inline); animation-range: entry 0% entry 90%; }
     .reveal-soft { animation: reveal-fade linear both; animation-timeline: view(); animation-range: entry 0% entry 60%; }
     /* Parallax drift for decorative layers inside a section. */
     @keyframes drift { from { transform: translateY(-6%); } to { transform: translateY(6%); } }
     .drift { animation: drift linear both; animation-timeline: view(); }
 }
+
+/* Fallback for browsers without scroll timelines (older iOS Safari, Firefox):
+   the layout adds .io-reveal to <html> and marks elements .is-in as they appear. */
+.io-reveal .reveal, .io-reveal .reveal-soft { transition: opacity 650ms var(--ease-out), transform 750ms var(--ease-out); }
+.io-reveal .reveal:not(.is-in) { opacity: 0; transform: translateY(28px) scale(0.985); }
+.io-reveal .reveal-soft:not(.is-in) { opacity: 0; }
+.io-reveal .grid > .reveal:nth-child(4n + 2) { transition-delay: 60ms; }
+.io-reveal .grid > .reveal:nth-child(4n + 3) { transition-delay: 120ms; }
+.io-reveal .grid > .reveal:nth-child(4n + 4) { transition-delay: 180ms; }
 
 /* Reduced motion: keep fades that help comprehension, drop movement. */
 @media (prefers-reduced-motion: reduce) {
@@ -241,6 +271,8 @@
     .pressable:active:not(:disabled), .lift:hover, .group:hover .zoom-on-hover { transform: none !important; }
     .pulse-ring, .skeleton::after { animation: none !important; }
     .reveal, .reveal-soft, .drift { animation: none !important; }
+    .hero-parallax, .seal-turn, .scroll-progress { animation: none !important; }
+    .io-reveal .reveal, .io-reveal .reveal-soft { opacity: 1 !important; transform: none !important; transition: none !important; }
     .sheen::after, .specular::after { display: none; }
     .hallmark-stamp { animation: fade-in 150ms ease backwards !important; }
     .toast, .toast[data-leaving] { transform: none !important; }

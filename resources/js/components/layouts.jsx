@@ -72,6 +72,24 @@ export function PublicLayout() {
         window.addEventListener('pointermove', onMove, { passive: true });
         return () => { window.removeEventListener('pointermove', onMove); cancelAnimationFrame(frame); };
     }, []);
+    // Scroll reveals for browsers without CSS scroll timelines: fade elements in as they appear.
+    useEffect(() => {
+        if (window.CSS?.supports?.('animation-timeline: view()') || !('IntersectionObserver' in window)) return undefined;
+        document.documentElement.classList.add('io-reveal');
+        const io = new IntersectionObserver((entries) => entries.forEach((e) => {
+            if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); }
+        }), { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
+        const watch = (root) => root.querySelectorAll?.('.reveal:not(.is-in), .reveal-soft:not(.is-in)').forEach((el) => io.observe(el));
+        watch(document);
+        // New content (next page of results, route changes) gets picked up too.
+        const mo = new MutationObserver((muts) => muts.forEach((m) => m.addedNodes.forEach((n) => {
+            if (n.nodeType !== 1) return;
+            if (n.matches('.reveal, .reveal-soft')) io.observe(n);
+            watch(n);
+        })));
+        mo.observe(document.body, { childList: true, subtree: true });
+        return () => { io.disconnect(); mo.disconnect(); };
+    }, []);
     const showSearch = scrolled && !['/search', '/login', '/track'].includes(loc.pathname);
     const nav = [['/', 'home', 'Home'], ['/search', 'search', 'Search'], ['/repairs', 'wrench', 'Repairs'],
         ...(user?.role === 'customer' ? [['/orders', 'bag', 'Orders']] : !user && guestOrders().length ? [['/track', 'bag', 'Orders']] : []),
@@ -79,11 +97,12 @@ export function PublicLayout() {
 
     return (
         <div className="min-h-screen pb-20 md:pb-0">
-            <header className="sticky top-0 z-30 border-b border-black/[0.06] bg-paper/80 backdrop-blur-xl backdrop-saturate-150">
+            <header className="header-lift sticky top-0 z-30 border-b border-black/[0.06] bg-paper/80 backdrop-blur-xl backdrop-saturate-150">
                 <div {...(!showSearch && { inert: '', 'aria-hidden': true })}
                     className={`absolute inset-x-0 top-full border-b border-black/[0.06] bg-paper/90 backdrop-saturate-150 shadow-[0_8px_16px_-12px_rgb(15_23_42/0.25)] backdrop-blur transition-[transform,opacity] duration-200 [transition-timing-function:var(--ease-out)] ${showSearch ? 'translate-y-0 opacity-100' : 'pointer-events-none -translate-y-2 opacity-0'}`}>
                     <div className="mx-auto max-w-3xl px-4 py-2"><SearchBar key={loc.pathname} compact /></div>
                 </div>
+                <div className="scroll-progress pointer-events-none absolute inset-x-0 bottom-[-1px] h-[2px] bg-gradient-to-r from-brand-700 via-brand-300 to-brand-500" aria-hidden="true" />
                 <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
                     <div className="flex items-center gap-8">
                         <Logo />
