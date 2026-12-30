@@ -91,6 +91,11 @@ export function PublicLayout() {
         return () => { io.disconnect(); mo.disconnect(); };
     }, []);
     const showSearch = scrolled && !['/search', '/login', '/track'].includes(loc.pathname);
+    // Sticky side panels sit below the docked search bar while it is showing.
+    useEffect(() => {
+        document.documentElement.classList.toggle('search-docked', showSearch);
+        return () => document.documentElement.classList.remove('search-docked');
+    }, [showSearch]);
     const nav = [['/', 'home', 'Home'], ['/search', 'search', 'Search'], ['/repairs', 'wrench', 'Repairs'],
         ...(user?.role === 'customer' ? [['/orders', 'bag', 'Orders']] : !user && guestOrders().length ? [['/track', 'bag', 'Orders']] : []),
         [user ? (user.role === 'customer' ? '/account' : homeFor(user.role)) : '/login', 'user', user ? (user.role === 'customer' ? 'Account' : 'My portal') : 'Sign in']];
@@ -99,7 +104,7 @@ export function PublicLayout() {
         <div className="min-h-screen pb-20 md:pb-0">
             <header className="header-lift sticky top-0 z-30 border-b border-black/[0.06] bg-paper/80 backdrop-blur-xl backdrop-saturate-150">
                 <div {...(!showSearch && { inert: '', 'aria-hidden': true })}
-                    className={`absolute inset-x-0 top-full border-b border-black/[0.06] bg-paper/90 backdrop-saturate-150 shadow-[0_8px_16px_-12px_rgb(15_23_42/0.25)] backdrop-blur transition-[transform,opacity] duration-200 [transition-timing-function:var(--ease-out)] ${showSearch ? 'translate-y-0 opacity-100' : 'pointer-events-none -translate-y-2 opacity-0'}`}>
+                    className={`absolute inset-x-0 top-full border-b border-black/[0.06] bg-paper shadow-[0_10px_24px_-16px_rgb(42_40_37/0.35)] transition-[transform,opacity] duration-200 [transition-timing-function:var(--ease-out)] ${showSearch ? 'translate-y-0 opacity-100' : 'pointer-events-none -translate-y-2 opacity-0'}`}>
                     <div className="mx-auto max-w-3xl px-4 py-2"><SearchBar key={loc.pathname} compact /></div>
                 </div>
                 <div className="scroll-progress pointer-events-none absolute inset-x-0 bottom-[-1px] h-[2px] bg-gradient-to-r from-brand-700 via-brand-300 to-brand-500" aria-hidden="true" />

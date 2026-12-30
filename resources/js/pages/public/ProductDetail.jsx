@@ -93,7 +93,7 @@ export default function ProductDetail() {
                         </nav>
 
                         <div className="grid gap-6 md:grid-cols-[1.1fr_1fr] md:gap-12">
-                            <div className="md:sticky md:top-20 md:self-start">
+                            <div className="md:sticky stick-top md:self-start">
                                 <ProductViewer product={product} />
                             </div>
 

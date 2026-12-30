@@ -86,7 +86,7 @@ export function ShopDetail() {
                                 )}
                             </Async>
                         </div>
-                        <aside className="space-y-3 lg:sticky lg:top-20 lg:self-start">
+                        <aside className="space-y-3 lg:sticky stick-top lg:self-start">
                             <div className="rounded-3xl bg-white p-5 shadow-[0_0_0_1px_rgb(42_40_37/0.06)]"><p className="mb-4 font-semibold text-night-900">Address and hours</p><ShopInfo shop={shop} /></div>
                             <div className="rounded-3xl bg-white p-5 shadow-[0_0_0_1px_rgb(42_40_37/0.06)]"><p className="mb-3 font-semibold text-night-900">Reviews</p><ReviewList reviews={reviews} /></div>
                             <Link to="/support/new" className="block py-2 text-center text-xs text-slate-500 hover:text-night-900">Report a problem with this shop</Link>
