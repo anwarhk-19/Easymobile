@@ -169,6 +169,28 @@
 }
 
 /* ------------------------------------------------------------------
+   Hallmark: the gold purity stamp as our trust motif.
+   ------------------------------------------------------------------ */
+@keyframes stamp { 0% { opacity: 0; transform: scale(1.18) rotate(-14deg); } 60% { opacity: 1; transform: scale(0.97) rotate(-7deg); } 100% { transform: scale(1) rotate(-8deg); } }
+@layer components {
+    .hallmark-stamp { transform: rotate(-8deg); animation: stamp 520ms var(--ease-out) 200ms backwards; filter: drop-shadow(0 1px 0 rgb(0 0 0 / 0.35)); }
+    /* Segmented strip, like "BIS | 22K916 | HUID" punched into metal. */
+    .hallmark-strip { display: inline-flex; flex-wrap: wrap; align-items: stretch; border-radius: 0.5rem; overflow: hidden;
+        background: linear-gradient(180deg, #fbf6e6, #f3e6bf); color: #654d17;
+        box-shadow: inset 0 0 0 1px rgb(166 127 36 / 0.45), inset 0 1px 0 rgb(255 255 255 / 0.7), 0 1px 2px rgb(63 48 17 / 0.12);
+        font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; font-variant-numeric: tabular-nums; }
+    .hallmark-strip > li { display: inline-flex; align-items: center; gap: 0.375rem; padding: 0.4rem 0.65rem; min-height: 2rem; }
+    .hallmark-strip > li + li { box-shadow: inset 1px 0 0 rgb(166 127 36 / 0.4); }
+    .hallmark-strip-mark { background: #121212; color: #d4ad4e; }
+    .hallmark-strip-dark { background: linear-gradient(180deg, rgb(255 255 255 / 0.06), rgb(255 255 255 / 0.02)); color: #e0c375; box-shadow: inset 0 0 0 1px rgb(212 173 78 / 0.4); }
+    .hallmark-strip-dark > li + li { box-shadow: inset 1px 0 0 rgb(212 173 78 / 0.3); }
+    .hallmark-strip-dark .hallmark-strip-mark { background: #d4ad4e; color: #121212; }
+    /* Fluid display sizes (scale smoothly between phone and desktop). */
+    .text-display { font-size: clamp(2.5rem, 1.6rem + 4.2vw, 4.25rem); line-height: 0.98; letter-spacing: -0.04em; }
+    .text-title { font-size: clamp(1.625rem, 1.3rem + 1.2vw, 2.125rem); line-height: 1.08; letter-spacing: -0.028em; }
+}
+
+/* ------------------------------------------------------------------
    Scroll reveal: sections and cards glide up as they enter the screen.
    Driven by the scroll position itself (no JavaScript, runs off the main
    thread). Browsers without scroll timelines simply show everything.
@@ -192,5 +214,6 @@
     .pressable:active:not(:disabled), .lift:hover, .group:hover .zoom-on-hover { transform: none !important; }
     .pulse-ring, .skeleton::after { animation: none !important; }
     .reveal, .reveal-soft, .drift { animation: none !important; }
+    .hallmark-stamp { animation: fade-in 150ms ease backwards !important; }
     .toast, .toast[data-leaving] { transform: none !important; }
 }

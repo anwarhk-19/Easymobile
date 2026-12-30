@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, NavLink, Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import Icon from './icons';
 import SearchBar from './SearchBar';
+import { HallmarkSeal } from './Hallmark';
 import { Badge, Loading } from './ui';
 import { homeFor, useAuth } from '../lib/auth';
 import { useMeta } from '../lib/hooks';
@@ -87,7 +88,7 @@ export function PublicLayout() {
             <main className="mx-auto max-w-7xl px-4 py-5 sm:px-6"><RouteFade><Outlet /></RouteFade></main>
             <footer className="mt-16 hidden border-t border-black/[0.06] md:block">
                 <div className="mx-auto flex max-w-7xl flex-wrap items-start justify-between gap-10 px-6 py-10 text-sm text-slate-600">
-                    <div className="max-w-xs"><Logo /><p className="mt-3 leading-relaxed">Phones, accessories and repairs from local shops in {meta?.settings?.default_city || 'Bhatkal'}.</p></div>
+                    <div className="flex max-w-md items-start gap-5"><div><Logo /><p className="mt-3 leading-relaxed">Phones, accessories and repairs from local shops in {meta?.settings?.default_city || 'Bhatkal'}.</p></div><HallmarkSeal size={84} ring="VERIFIED LOCAL SHOPS" sub={(meta?.settings?.default_city || 'Bhatkal').toUpperCase()} icon="store" stamp={false} className="-rotate-6 shrink-0 opacity-90" /></div>
                     <div className="flex gap-16">
                         <div className="space-y-2.5"><p className="eyebrow text-slate-400">Shop</p><Link to="/search" className="block hover:text-night-900">All products</Link><Link to="/repairs" className="block hover:text-night-900">Repairs</Link><Link to="/track" className="block hover:text-night-900">Track an order</Link><Link to="/app" className="block font-medium text-brand-700 hover:text-brand-800">Android app</Link></div>
                         <div className="space-y-2.5"><p className="eyebrow text-slate-400">Business</p><Link to="/login?role=merchant" className="block hover:text-night-900">List your shop</Link><Link to="/login?role=technician" className="block hover:text-night-900">Join as a technician</Link><Link to="/staff" className="block hover:text-night-900">Staff sign in</Link></div>
