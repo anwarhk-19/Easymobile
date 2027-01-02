@@ -20,15 +20,19 @@ fs.mkdirSync(OUT, { recursive: true });
     if (setup) await setup(page);
     return page;
   }
-  // Signs in (or signs up, giving a name and role) with the dev-mode code or the testing-phase master OTP.
-  async function login(page, phone, name, role) {
-    const r = await page.request.post(B + '/api/v1/auth/otp/send', { data: { phone }, headers: { Accept: 'application/json' } });
+  // Signs in by email code (or signs up, giving a name, role and contact mobile) with the dev-mode code or the
+  // testing-phase master OTP. Email is the default sign-in method; mobile sign-in is off unless enabled in Admin.
+  async function login(page, email, name, role, mobile) {
+    const headers = { Accept: 'application/json' };
+    const r = await page.request.post(B + '/api/v1/auth/otp/send', { data: { email }, headers });
     const sent = await r.json();
+    if (!r.ok()) throw new Error(`otp/send failed for ${email}: ${r.status()} ${JSON.stringify(sent)}`);
     const code = sent.debug_code || process.env.E2E_TEST_OTP || '998001'; // dev-mode code, or the testing-phase master OTP
-    const v = await page.request.post(B + '/api/v1/auth/otp/verify', { data: { phone, code, name, role }, headers: { Accept: 'application/json' } });
-    const tok = (await v.json()).token;
+    const v = await page.request.post(B + '/api/v1/auth/otp/verify', { data: { email, code, name, role, mobile }, headers });
+    const body = await v.json();
+    if (!v.ok() || !body.token) throw new Error(`otp/verify failed for ${email}: ${v.status()} ${JSON.stringify(body)}`);
     await page.goto(B + '/');
-    await page.evaluate((t) => localStorage.setItem('bmh_token', t), tok);
+    await page.evaluate((t) => localStorage.setItem('bmh_token', t), body.token);
   }
   async function visit(page, name, paths) {
     for (const p of paths) {
@@ -45,13 +49,13 @@ fs.mkdirSync(OUT, { recursive: true });
   await pub.locator('a[href^="/products/"]').first().click(); await pub.waitForLoadState('networkidle');
   await pub.screenshot({ path: `${OUT}/public_product.png` });
 
-  const cust = await session('customer', (p) => login(p, '9811100001', 'Smoke Customer'));
+  const cust = await session('customer', (p) => login(p, 'smoke-customer@example.test', 'Smoke Customer', undefined, '9811100001'));
   await visit(cust, 'customer', ['/account', '/orders', '/enquiries', '/my-repairs', '/repairs/new', '/support', '/support/new', '/notifications']);
 
-  const merch = await session('merchant', (p) => login(p, '9845000101'));
+  const merch = await session('merchant', (p) => login(p, 'cellularshop@bhatkalmobilehub.in'));
   await visit(merch, 'merchant', ['/merchant', '/merchant/products', '/merchant/products/new', '/merchant/products/1', '/merchant/orders', '/merchant/enquiries', '/merchant/reports', '/merchant/settlements', '/merchant/shop']);
 
-  const tech = await session('technician', (p) => login(p, '9811100002', 'Smoke Technician', 'technician'));
+  const tech = await session('technician', (p) => login(p, 'smoke-technician@example.test', 'Smoke Technician', 'technician', '9811100002'));
   await visit(tech, 'tech', ['/technician/profile']);
 
   const adm = await session('admin', async (p) => {
